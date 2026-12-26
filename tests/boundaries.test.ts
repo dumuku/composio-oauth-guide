@@ -2,6 +2,7 @@ import { existsSync, globSync, readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import HomePage from "@/app/page";
+import { SiteHeader } from "@/components/site-header";
 import { curatedGuides, getGuide, libraryApps } from "@/lib/guides";
 import { draftShape } from "@/lib/schema";
 
@@ -66,9 +67,11 @@ describe("the interface", () => {
   });
 
   test("links to the project from the main navigation", () => {
-    const nav = renderToStaticMarkup(HomePage()).match(/<nav aria-label="Main".*?<\/nav>/s)?.[0];
+    const nav = renderToStaticMarkup(SiteHeader()).match(
+      /<nav aria-label="Main"[\s\S]*?<\/nav>/,
+    )?.[0];
     expect(nav).toContain('href="https://github.com/dumuku/composio-oauth-guide"');
-    expect(nav).toMatch(/Library.*Docs.*GitHub/s);
+    expect(nav).toMatch(/Library[\s\S]*Docs[\s\S]*GitHub/);
   });
 
   test("names no app in guide logic, so every guide uses the same pages", () => {
