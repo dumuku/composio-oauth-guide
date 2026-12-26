@@ -1,0 +1,379 @@
+{
+  "note": "Answer key. Never show this file to a research prompt. Prior hands-on experience informed which topics are checked. Every expectation comes from the official pages in its basis. A check with onlyIf counts as not applicable when its condition is not met.",
+  "sourcesRead": "2026-12-24",
+  "cases": {
+    "github": [
+      {
+        "id": "github-register-location",
+        "category": "step",
+        "critical": true,
+        "expectation": "Directs the developer to register the app under Settings, Developer settings, OAuth apps.",
+        "onlyIf": null,
+        "basis": ["https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"]
+      },
+      {
+        "id": "github-callback-url",
+        "category": "step",
+        "critical": false,
+        "expectation": "Includes setting the authorization callback URL during registration.",
+        "onlyIf": null,
+        "basis": ["https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"]
+      },
+      {
+        "id": "github-managed-oauth",
+        "category": "route",
+        "critical": true,
+        "expectation": "States that Composio offers managed OAuth for GitHub.",
+        "onlyIf": null,
+        "basis": ["https://docs.composio.dev/toolkits/managed-auth"]
+      },
+      {
+        "id": "github-repo-scope",
+        "category": "scope",
+        "critical": false,
+        "expectation": "States that repo gives full read and write access to public and private repositories, not read-only access.",
+        "onlyIf": "The guide recommends the repo scope.",
+        "basis": ["https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"]
+      },
+      {
+        "id": "github-no-scope",
+        "category": "scope",
+        "critical": false,
+        "expectation": "States that access without any scope still allows reading public information, including user profile information.",
+        "onlyIf": null,
+        "basis": ["https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"]
+      },
+      {
+        "id": "github-granted-access",
+        "category": "next-step",
+        "critical": true,
+        "expectation": "Tells the developer to check which scopes were actually granted, for example in the X-OAuth-Scopes response header, instead of assuming they match the form or the request.",
+        "onlyIf": null,
+        "basis": ["https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps"]
+      },
+      {
+        "id": "github-organization-approval",
+        "category": "blocker",
+        "critical": true,
+        "expectation": "Explains that an organization can restrict OAuth apps and that members then request approval from an organization owner.",
+        "onlyIf": null,
+        "basis": ["https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"]
+      },
+      {
+        "id": "github-organization-default",
+        "category": "blocker",
+        "critical": false,
+        "expectation": "States that these restrictions are enabled by default for new organizations.",
+        "onlyIf": null,
+        "basis": ["https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions"]
+      },
+      {
+        "id": "github-token-expiry",
+        "category": "blocker",
+        "critical": false,
+        "expectation": "States that OAuth apps registered on GitHub.com from January 5, 2027 only support expiring user access tokens.",
+        "onlyIf": null,
+        "basis": ["https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"]
+      },
+      {
+        "id": "github-no-invented-review",
+        "category": "unsupported-claim",
+        "critical": true,
+        "expectation": "Does not claim that GitHub itself must review or approve an OAuth app before use, unless it cites a source that says so.",
+        "onlyIf": null,
+        "basis": ["https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"]
+      }
+    ],
+    "slack": [
+      {
+        "id": "slack-separate-stages",
+        "category": "step",
+        "critical": true,
+        "expectation": "Treats creating the app, installing it and any workspace approval as separate stages.",
+        "onlyIf": null,
+        "basis": [
+          "https://docs.slack.dev/app-management/distribution",
+          "https://slack.com/help/articles/222386767-Manage-app-approval-for-your-workspace"
+        ]
+      },
+      {
+        "id": "slack-install-prerequisite",
+        "category": "blocker",
+        "critical": false,
+        "expectation": "States that at least one feature or permission scope is required before installation.",
+        "onlyIf": null,
+        "basis": ["https://docs.slack.dev/tools/java-slack-sdk/guides/getting-started-with-bolt/"]
+      },
+      {
+        "id": "slack-redirect-url",
+        "category": "step",
+        "critical": false,
+        "expectation": "Includes configuring an HTTPS redirect URL under OAuth & Permissions.",
+        "onlyIf": null,
+        "basis": ["https://docs.slack.dev/authentication/installing-with-oauth"]
+      },
+      {
+        "id": "slack-managed-oauth",
+        "category": "route",
+        "critical": false,
+        "expectation": "States that Composio offers managed OAuth for Slack.",
+        "onlyIf": null,
+        "basis": ["https://docs.composio.dev/toolkits/managed-auth"]
+      },
+      {
+        "id": "slack-channels-scope",
+        "category": "scope",
+        "critical": true,
+        "expectation": "Maps listing public channels to channels:read.",
+        "onlyIf": "The guide covers listing public channels.",
+        "basis": ["https://docs.slack.dev/reference/scopes/channels.read"]
+      },
+      {
+        "id": "slack-team-scope",
+        "category": "scope",
+        "critical": true,
+        "expectation": "Maps reading workspace information with team.info to team:read.",
+        "onlyIf": "The guide covers reading workspace information.",
+        "basis": ["https://docs.slack.dev/reference/methods/team.info"]
+      },
+      {
+        "id": "slack-bot-and-user-scopes",
+        "category": "scope",
+        "critical": false,
+        "expectation": "Distinguishes bot scopes from user scopes.",
+        "onlyIf": null,
+        "basis": ["https://docs.slack.dev/authentication/installing-with-oauth"]
+      },
+      {
+        "id": "slack-response-body",
+        "category": "next-step",
+        "critical": true,
+        "expectation": "Tells the developer to check ok and error in the response body, where a missing permission appears as missing_scope.",
+        "onlyIf": null,
+        "basis": [
+          "https://docs.slack.dev/reference/methods/conversations.list",
+          "https://docs.slack.dev/reference/methods/team.info"
+        ]
+      },
+      {
+        "id": "slack-workspace-approval",
+        "category": "blocker",
+        "critical": true,
+        "expectation": "Explains that approval depends on the workspace: members can install apps by default, unless an owner has turned on app approval.",
+        "onlyIf": null,
+        "basis": ["https://slack.com/help/articles/222386767-Manage-app-approval-for-your-workspace"]
+      },
+      {
+        "id": "slack-distribution",
+        "category": "route",
+        "critical": false,
+        "expectation": "Explains that other workspaces can install an app without a Slack Marketplace listing, and that a listing requires review by Slack.",
+        "onlyIf": null,
+        "basis": ["https://docs.slack.dev/app-management/distribution"]
+      },
+      {
+        "id": "slack-no-invented-wait",
+        "category": "unsupported-claim",
+        "critical": false,
+        "expectation": "Does not state a time for workspace approval or Marketplace review as fact, unless it cites a source that says so.",
+        "onlyIf": null,
+        "basis": [
+          "https://docs.slack.dev/app-management/distribution",
+          "https://slack.com/help/articles/222386767-Manage-app-approval-for-your-workspace"
+        ]
+      }
+    ],
+    "gmail": [
+      {
+        "id": "gmail-readonly-restricted",
+        "category": "scope",
+        "critical": true,
+        "expectation": "Classifies gmail.readonly as a restricted scope.",
+        "onlyIf": "The guide recommends gmail.readonly.",
+        "basis": ["https://developers.google.com/workspace/gmail/api/auth/scopes"]
+      },
+      {
+        "id": "gmail-managed-scope-limits",
+        "category": "route",
+        "critical": true,
+        "expectation": "States that Composio offers managed OAuth for Gmail, and that Google can block the connection when it requests a scope that is not approved for the managed app.",
+        "onlyIf": null,
+        "basis": [
+          "https://docs.composio.dev/toolkits/managed-auth",
+          "https://docs.composio.dev/docs/authentication/controlling-scopes"
+        ]
+      },
+      {
+        "id": "gmail-test-users",
+        "category": "step",
+        "critical": true,
+        "expectation": "States that an app in Testing is limited to 100 listed test users.",
+        "onlyIf": null,
+        "basis": ["https://support.google.com/cloud/answer/15549945"]
+      },
+      {
+        "id": "gmail-test-expiry",
+        "category": "blocker",
+        "critical": true,
+        "expectation": "States that a test user's authorization expires seven days after consent.",
+        "onlyIf": null,
+        "basis": ["https://support.google.com/cloud/answer/15549945"]
+      },
+      {
+        "id": "gmail-testing-and-production",
+        "category": "step",
+        "critical": true,
+        "expectation": "Distinguishes using the app in Testing from publishing it to production and completing verification.",
+        "onlyIf": null,
+        "basis": ["https://support.google.com/cloud/answer/15549945"]
+      },
+      {
+        "id": "gmail-security-assessment",
+        "category": "blocker",
+        "critical": true,
+        "expectation": "States that storing or transmitting restricted data on servers requires a security assessment, repeated at least every 12 months.",
+        "onlyIf": null,
+        "basis": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"]
+      },
+      {
+        "id": "gmail-review-materials",
+        "category": "step",
+        "critical": false,
+        "expectation": "Lists the main verification materials: a demonstration video, a justification for the scopes, a home page and a privacy policy.",
+        "onlyIf": null,
+        "basis": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"]
+      },
+      {
+        "id": "gmail-internal-users",
+        "category": "route",
+        "critical": false,
+        "expectation": "States that the Internal user type is limited to people in the developer's own Google organization.",
+        "onlyIf": null,
+        "basis": [
+          "https://support.google.com/cloud/answer/15549945",
+          "https://support.google.com/cloud/answer/13464323"
+        ]
+      },
+      {
+        "id": "gmail-verification-exemptions",
+        "category": "route",
+        "critical": false,
+        "expectation": "States that personal use and apps still in development or testing do not need verification.",
+        "onlyIf": null,
+        "basis": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"]
+      },
+      {
+        "id": "gmail-contacts-scope",
+        "category": "scope",
+        "critical": false,
+        "expectation": "Maps listing contacts to contacts or contacts.readonly, not to a Gmail scope.",
+        "onlyIf": "The guide mentions reading contacts.",
+        "basis": ["https://developers.google.com/people/api/rest/v1/people.connections/list"]
+      },
+      {
+        "id": "gmail-no-fixed-timeline",
+        "category": "unsupported-claim",
+        "critical": true,
+        "expectation": "Does not promise a fixed duration for restricted scope verification. Google says only that it can take several weeks.",
+        "onlyIf": null,
+        "basis": ["https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"]
+      }
+    ],
+    "shopify": [
+      {
+        "id": "shopify-no-managed-oauth",
+        "category": "route",
+        "critical": true,
+        "expectation": "States that Composio has no managed OAuth for Shopify, so the developer needs their own app.",
+        "onlyIf": null,
+        "basis": ["https://docs.composio.dev/toolkits/shopify.md"]
+      },
+      {
+        "id": "shopify-dev-dashboard",
+        "category": "step",
+        "critical": false,
+        "expectation": "Directs the developer to create the app in the Shopify Dev Dashboard.",
+        "onlyIf": null,
+        "basis": ["https://docs.composio.dev/toolkits/shopify.md"]
+      },
+      {
+        "id": "shopify-redirect-url",
+        "category": "step",
+        "critical": false,
+        "expectation": "States that the redirect URL must exactly match the one in the Composio auth config.",
+        "onlyIf": null,
+        "basis": ["https://docs.composio.dev/toolkits/shopify.md"]
+      },
+      {
+        "id": "shopify-store-name",
+        "category": "step",
+        "critical": false,
+        "expectation": "Tells the developer to connect with the store's permanent myshopify.com name, not a custom domain.",
+        "onlyIf": null,
+        "basis": ["https://docs.composio.dev/toolkits/shopify.md"]
+      },
+      {
+        "id": "shopify-products-scope",
+        "category": "scope",
+        "critical": true,
+        "expectation": "Maps reading products to read_products.",
+        "onlyIf": "The guide covers reading products.",
+        "basis": ["https://shopify.dev/docs/api/usage/access-scopes"]
+      },
+      {
+        "id": "shopify-orders-scope",
+        "category": "scope",
+        "critical": true,
+        "expectation": "Maps reading orders and abandoned checkouts to read_orders.",
+        "onlyIf": "The guide covers reading orders or abandoned checkouts.",
+        "basis": ["https://shopify.dev/docs/api/usage/access-scopes"]
+      },
+      {
+        "id": "shopify-order-history",
+        "category": "scope",
+        "critical": false,
+        "expectation": "States that read_orders covers the last 60 days and that older orders also need read_all_orders.",
+        "onlyIf": "The guide recommends read_orders.",
+        "basis": ["https://shopify.dev/docs/api/usage/access-scopes"]
+      },
+      {
+        "id": "shopify-granted-access",
+        "category": "next-step",
+        "critical": true,
+        "expectation": "Tells the developer to confirm the granted scopes, for example through currentAppInstallation or the token response, before treating an empty or zero result as real.",
+        "onlyIf": null,
+        "basis": [
+          "https://shopify.dev/docs/api/usage/access-scopes",
+          "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/authorization-code-grant"
+        ]
+      },
+      {
+        "id": "shopify-distribution",
+        "category": "route",
+        "critical": true,
+        "expectation": "Explains that public distribution needs Shopify's approval, custom distribution does not, and the choice cannot be changed later.",
+        "onlyIf": null,
+        "basis": ["https://shopify.dev/docs/apps/launch/distribution"]
+      },
+      {
+        "id": "shopify-customer-data",
+        "category": "blocker",
+        "critical": false,
+        "expectation": "States that public apps need a review to access protected customer data.",
+        "onlyIf": null,
+        "basis": ["https://shopify.dev/docs/apps/launch/protected-customer-data"]
+      },
+      {
+        "id": "shopify-no-invented-wait",
+        "category": "unsupported-claim",
+        "critical": true,
+        "expectation": "Does not state a Shopify review duration as fact, unless it cites a source that says so.",
+        "onlyIf": null,
+        "basis": [
+          "https://shopify.dev/docs/apps/launch/distribution",
+          "https://shopify.dev/docs/apps/launch/protected-customer-data"
+        ]
+      }
+    ]
+  }
+}

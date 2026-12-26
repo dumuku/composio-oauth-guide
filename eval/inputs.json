@@ -1,0 +1,6 @@
+[
+  { "id": "github", "app": "GitHub" },
+  { "id": "slack", "app": "Slack" },
+  { "id": "gmail", "app": "Gmail" },
+  { "id": "shopify", "app": "shopify.com" }
+]

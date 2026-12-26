@@ -1,0 +1,1328 @@
+{
+  "app": {
+    "id": "asana",
+    "name": "Asana",
+    "aliases": [
+      "Asana API",
+      "Asana OAuth"
+    ],
+    "domains": [
+      "asana.com"
+    ],
+    "developerLinks": [
+      {
+        "label": "Asana developer documentation",
+        "url": "https://developers.asana.com/docs/oauth"
+      }
+    ],
+    "oauth": {
+      "text": "Asana supports OAuth 2.0 authorization code grant flow for registered applications to request user permission and access the Asana API.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-oauth"
+        ]
+      }
+    },
+    "alternatives": [],
+    "category": "Saved research example"
+  },
+  "composio": {
+    "toolkit": {
+      "status": "available",
+      "slug": "ASANA",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-asana"
+        ]
+      }
+    },
+    "managedOAuth": {
+      "status": "available",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-asana"
+        ]
+      }
+    },
+    "constraints": [
+      {
+        "text": "The default Composio auth config does not specify granular scopes; custom scope configuration is required if granular scopes like tasks:read, tasks:write, or projects:read are needed.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-asana"
+          ]
+        }
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "tasks-read",
+      "label": "Read task details",
+      "scopes": [
+        {
+          "id": "tasks:read",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "ASANA_GET_A_TASK",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "asana-scopes"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "uncertain",
+          "cause": null,
+          "reason": {
+            "text": "Composio provides a managed app for Asana, but default auth configs do not request specific granular scopes unless explicitly configured.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "composio-asana"
+              ]
+            }
+          },
+          "nextStep": "Explicitly configure tasks:read in the Composio auth config."
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Supported by Asana API via tasks:read scope and GET /tasks/{task_gid}.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "asana-scopes"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "Authorization is bounded by the authorizing user's existing permissions in Asana.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-scopes"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tasks-write",
+      "label": "Create a task",
+      "scopes": [
+        {
+          "id": "tasks:write",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "ASANA_CREATE_A_TASK",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "asana-scopes"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "uncertain",
+          "cause": null,
+          "reason": {
+            "text": "Composio's managed app requires custom scope configuration if granular scopes are needed.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "composio-asana"
+              ]
+            }
+          },
+          "nextStep": "Explicitly configure tasks:write in the Composio auth config."
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Supported by Asana API via tasks:write scope and POST /tasks.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "asana-scopes"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "Write permission does not grant read permission and is bounded by user access to the destination workspace or project.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-scopes"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects-read",
+      "label": "Read project details",
+      "scopes": [
+        {
+          "id": "projects:read",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "ASANA_GET_A_PROJECT",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "asana-scopes"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "uncertain",
+          "cause": null,
+          "reason": {
+            "text": "Default Composio auth config leaves scope selection unspecified unless explicitly configured.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "composio-asana"
+              ]
+            }
+          },
+          "nextStep": "Explicitly configure projects:read in the Composio auth config."
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Supported by Asana API via projects:read scope and GET /projects/{project_gid}.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "asana-scopes"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "Access is limited to projects visible to the authorizing user.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-scopes"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "conflicts": [],
+  "scenarios": [
+    {
+      "route": "own-app",
+      "audience": "personal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Personal testing and use within developer workspace does not require app review.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-publish"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "unknown",
+        "activeWorkMinutes": {
+          "min": 10,
+          "max": 20,
+          "label": "estimated",
+          "basis": "Time to register app in developer console and configure auth config",
+          "refs": [
+            "asana-oauth"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Check the target organization’s policy with its administrator. Approval may be required even for an existing app.",
+          "refs": [
+            "asana-publish"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "No external review required for personal developer use",
+          "refs": [
+            "asana-publish"
+          ]
+        },
+        "primaryBlocker": null
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Check the target organization’s policy with its administrator. Approval may be required even for an existing app."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "internal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Internal workspace sharing requires adding target workspace under distribution settings.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-share"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 15,
+          "max": 30,
+          "label": "estimated",
+          "basis": "Time to register app and add specific workspace in distribution settings",
+          "refs": [
+            "asana-share"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Enterprise admin turnaround time for workspace integration approval is unknown",
+          "refs": [
+            "asana-share"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "External provider review is not required for internal distribution",
+          "refs": [
+            "asana-publish"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "summary": "Enterprise organization administrators can enforce approval requirements for third-party OAuth apps.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "Admin response time is not published by provider",
+            "refs": [
+              "asana-share"
+            ],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Request workspace admin to approve the application in Asana Admin Console.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-share"
+            ]
+          }
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Check the target organization’s policy with its administrator. Approval may be required even for an existing app."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "external",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "External distribution across any workspace or App Directory listing requires enabling Any workspace distribution and submitting for review.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-publish",
+              "asana-app-submission"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "standard-provider-review",
+        "activeWorkMinutes": {
+          "min": 30,
+          "max": 60,
+          "label": "estimated",
+          "basis": "Time to complete app submission details and configure public distribution",
+          "refs": [
+            "asana-app-submission"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Check the target organization’s policy with its administrator. Approval may be required even for an existing app.",
+          "refs": [
+            "asana-publish"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Total review timeline beyond initial response timeframe is not specified.",
+          "refs": [
+            "asana-publish",
+            "asana-app-submission"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "external-approval",
+          "summary": "Submitting app for Asana review and enabling Any workspace distribution.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "Review timeline is not specified.",
+            "refs": [
+              "asana-publish"
+            ],
+            "unit": "business-days"
+          },
+          "resolvedBy": "provider",
+          "nextStep": "Submit app for review via Asana developer console.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-publish"
+            ]
+          }
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Check the target organization’s policy with its administrator. Approval may be required even for an existing app."
+      ]
+    },
+    {
+      "route": "managed",
+      "audience": "personal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Composio provides a managed OAuth app for Asana for immediate developer testing.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-asana"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "unknown",
+        "activeWorkMinutes": {
+          "min": 5,
+          "max": 10,
+          "label": "estimated",
+          "basis": "Time to initiate managed OAuth connection in Composio",
+          "refs": [
+            "composio-asana"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Check the target organization’s policy with its administrator. Approval may be required even for an existing app.",
+          "refs": [
+            "composio-asana"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "No external review needed for managed app",
+          "refs": [
+            "composio-asana"
+          ]
+        },
+        "primaryBlocker": null
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Check the target organization’s policy with its administrator. Approval may be required even for an existing app."
+      ]
+    },
+    {
+      "route": "managed",
+      "audience": "internal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Composio managed OAuth can be used internally within an organization.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-asana"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 5,
+          "max": 10,
+          "label": "estimated",
+          "basis": "Time to initiate connection",
+          "refs": [
+            "composio-asana"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Enterprise admin approval turnaround time is unknown",
+          "refs": [
+            "asana-share"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "No provider review needed",
+          "refs": [
+            "composio-asana"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "summary": "Enterprise admins may block third-party OAuth apps in Admin Console.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "Admin response time is not published",
+            "refs": [
+              "asana-share"
+            ],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Request Enterprise admin approval if app is restricted.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "asana-share"
+            ]
+          }
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Check the target organization’s policy with its administrator. Approval may be required even for an existing app."
+      ]
+    },
+    {
+      "route": "managed",
+      "audience": "external",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Managed OAuth app allows external users to authorize via Composio connection flow.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-asana"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "unknown",
+        "activeWorkMinutes": {
+          "min": 5,
+          "max": 10,
+          "label": "estimated",
+          "basis": "Time to initiate managed OAuth connection",
+          "refs": [
+            "composio-asana"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Check the target organization’s policy with its administrator. Approval may be required even for an existing app.",
+          "refs": [
+            "composio-asana"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "No provider review needed for managed app",
+          "refs": [
+            "composio-asana"
+          ]
+        },
+        "primaryBlocker": null
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Check the target organization’s policy with its administrator. Approval may be required even for an existing app."
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "An Asana account with access to a workspace is required to access the developer console and register an application.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "asana-oauth"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "neededFrom": "admin",
+      "requirement": {
+        "text": "Enterprise organization administrators must allow third-party OAuth applications in the Asana Admin Console if restrictions are enforced.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "asana-share",
+            "asana-gamma"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "Check the app’s visibility and distribution settings for the intended account or workspace before consent. Confirm local administrator restrictions with its owner.",
+        "evidence": {
+          "label": "uncertain",
+          "refs": []
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "setup-composio-managed",
+      "phase": "setup",
+      "title": "Configure Composio Managed OAuth Connection",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Prepare the connection request parameters and specify selected permissions for the auth config.",
+      "location": {
+        "label": "Composio Dashboard",
+        "url": null
+      },
+      "action": "In the Composio dashboard, create an Auth Config for Asana, select Managed OAuth, and specify selected permissions in the Scopes field if granular permissions are required.",
+      "expectedResult": "The Auth Config is created and ready for user authorization.",
+      "check": "Verify that the Auth Config is active in the Composio dashboard.",
+      "ifItFails": "Check that the selected permissions match valid Asana scope strings.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-asana"
+        ]
+      }
+    },
+    {
+      "id": "setup-register-own-app",
+      "phase": "setup",
+      "title": "Register Developer Application in Asana",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Prepare app name and specify that the human developer copy the exact OAuth redirect URI from their Composio configuration.",
+      "location": {
+        "label": "Asana Developer Console",
+        "url": null
+      },
+      "action": "Sign in to Asana and open the developer console. Create a new application, set the OAuth redirect URL to match the exact redirect URI copied directly from your Composio auth config. Non-native web applications strictly require HTTPS redirect URLs. If using localhost or 127.0.0.1 redirect URLs, PKCE (S256) is strictly required. Select individual permission scopes or Full permissions. Note that requesting a scope in authorization that was not pre-registered or requesting specific scopes while Full permissions is selected will trigger a forbidden_scopes error.",
+      "expectedResult": "The application is registered and displays credentials.",
+      "check": "Confirm Client ID and Client Secret are displayed in the app settings. Check the app’s visibility and distribution settings for the intended account or workspace before consent. Confirm local administrator restrictions with its owner.",
+      "ifItFails": "Verify the redirect URL format matches HTTPS or localhost requirements.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-oauth"
+        ]
+      }
+    },
+    {
+      "id": "setup-composio-own-app",
+      "phase": "setup",
+      "title": "Configure Custom Credentials in Composio",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": null,
+      "location": {
+        "label": "Composio Dashboard",
+        "url": null
+      },
+      "action": "In the Composio dashboard under Auth Configs, create an Asana Auth Config with authentication type OAuth2. Enter the Client ID and Client Secret directly into the form, and enter selected permissions.",
+      "expectedResult": "Custom Auth Config for Asana is saved in Composio.",
+      "check": "Verify the auth config lists the entered Client ID and selected permissions. Enter credentials yourself in the trusted configuration form. Keep secrets out of chat, logs and agent instructions.",
+      "ifItFails": "Re-check Client ID and Client Secret for copy errors.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-asana"
+        ]
+      }
+    },
+    {
+      "id": "approval-internal-distribution",
+      "phase": "approval",
+      "title": "Allow access to the test workspace",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Prepare target workspace names or GIDs for distribution.",
+      "location": {
+        "label": "Asana Developer Console - Manage Distribution",
+        "url": null
+      },
+      "action": "In the Asana developer console under Manage distribution, select Specific workspaces and add target workspace(s) where internal members will authorize the app.",
+      "expectedResult": "Target workspace is added to allowed distribution list.",
+      "check": "Verify target workspace appears under Manage distribution.",
+      "ifItFails": "Ensure you have access to the target workspace.",
+      "approval": {
+        "kind": "distribution",
+        "reviewer": "Workspace owner or app developer",
+        "materials": [
+          "Target workspace GID or workspace name"
+        ],
+        "meanwhile": "Prepare the test project while the workspace owner confirms access."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-share"
+        ]
+      }
+    },
+    {
+      "id": "approval-enterprise-admin",
+      "phase": "approval",
+      "title": "Obtain Enterprise Admin Authorization Approval",
+      "owner": "admin",
+      "performer": "admin",
+      "agentPrepares": "Draft an approval request for the Enterprise admin detailing app name and requested permissions.",
+      "location": {
+        "label": "Asana Admin Console",
+        "url": null
+      },
+      "action": "Have the Enterprise organization administrator log in to the Asana Admin Console and approve the integration under third-party app settings.",
+      "expectedResult": "App is explicitly allowed for organization members.",
+      "check": "Verify that users can complete OAuth flow without tenant block error messages.",
+      "ifItFails": "Contact Enterprise admin to confirm policy settings.",
+      "approval": {
+        "kind": "workspace-consent",
+        "reviewer": "Asana Enterprise Admin",
+        "materials": [
+          "App Client ID",
+          "App Name",
+          "Requested Scopes"
+        ],
+        "meanwhile": "Authorization attempts will be blocked by enterprise policy."
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-share",
+          "asana-gamma"
+        ]
+      },
+      "onlyIf": "your organization requires administrator approval"
+    },
+    {
+      "id": "approval-external-review",
+      "phase": "approval",
+      "title": "Check requirements for customer distribution",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Prepare submission materials including app description, icon, privacy policy URL, and support contact.",
+      "location": {
+        "label": "Asana Developer Console - Submit App",
+        "url": null
+      },
+      "action": "Confirm which customer workspaces need access. Limit distribution to those workspaces if possible. For broad release, review Asana’s publishing requirements and submit the app as required.",
+      "expectedResult": "Access is configured for the intended workspaces, or a required review is pending.",
+      "check": "Check submission status in developer console.",
+      "ifItFails": "Review feedback from Asana review team and update app details.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "Asana App Review Team",
+        "materials": [
+          "App details",
+          "Redirect URLs",
+          "Privacy policy",
+          "Support details"
+        ],
+        "meanwhile": "App remains restricted to developer workspace and pre-configured workspaces."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-publish",
+          "asana-app-submission"
+        ]
+      },
+      "onlyIf": "You intend to distribute your app outside your own workspace."
+    },
+    {
+      "id": "setup-user-consent",
+      "phase": "validation",
+      "title": "Connect the account and confirm consent",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Generate the connection link for the user to initiate consent.",
+      "location": {
+        "label": "Composio Connection Link",
+        "url": null
+      },
+      "action": "Start Connect Account from the configured Composio project. Open the generated link, confirm the Asana workspace and requested permissions, and approve only the intended access.",
+      "expectedResult": "Authorization succeeds and the account status becomes Active.",
+      "check": "Check that the intended account is Active. Then test the selected action.",
+      "ifItFails": "If a forbidden_scopes error occurs, ensure requested scopes match registered scopes exactly. If an availability error occurs, verify workspace distribution settings.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-asana",
+          "asana-oauth"
+        ]
+      }
+    },
+    {
+      "id": "validation-tasks-read",
+      "phase": "validation",
+      "title": "Validate Read Task Details Capability",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Identify a known task GID visible to the authorizing user.",
+      "location": {
+        "label": "Composio Executable Action",
+        "url": null
+      },
+      "action": "Choose a known, accessible test item and record its ID and expected value. Use ASANA_GET_A_TASK with the same test connection.  Execute the ASANA_GET_A_TASK tool (or GET /tasks/{task_gid}) using a known task GID.",
+      "expectedResult": "Returns HTTP 200 with task details containing task ID and name. Match the expected ID and value in the response. An empty result or a different record fails this check.",
+      "check": "Confirm returned object matches expected task fixture. Also check which permissions were granted, and read the whole response for errors. A connected badge, a success status or an empty result alone is no proof.",
+      "ifItFails": "If HTTP 401 Unauthorized or HTTP 403 Forbidden is returned, verify token validity and tasks:read scope configuration. Check the account and connection first. For denied access, verify the granted permissions, organization policy and access to this specific resource. Never broaden permissions just to pass a test.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "tasks-read"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-scopes",
+          "asana-errors"
+        ]
+      }
+    },
+    {
+      "id": "validation-tasks-write",
+      "phase": "validation",
+      "title": "Validate Create Task Capability",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "A unique title and draft payload for the test project.",
+      "location": {
+        "label": "Composio Executable Action",
+        "url": null
+      },
+      "action": "Use an isolated test project and a disposable record. Ask the owner to approve the exact account, project and action. Skip the test if it could affect other people or live work. Call ASANA_CREATE_A_TASK once with the test project ID and a unique title.",
+      "expectedResult": "The response contains a new task GID and the expected task appears once in the test project.",
+      "check": "Match the returned task ID and title to the new task in the Asana interface. If cleanup is needed, ask the project owner to remove the disposable task manually. The agent needs no deletion permission.",
+      "ifItFails": "Check the project for the unique title before retrying. For a 403, check the connected account, tasks:write and access to the project. For a 400, check the required fields.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "tasks-write"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-scopes",
+          "asana-errors"
+        ]
+      }
+    },
+    {
+      "id": "validation-projects-read",
+      "phase": "validation",
+      "title": "Validate Read Project Details Capability",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Identify a known project GID visible to the authorizing user.",
+      "location": {
+        "label": "Composio Executable Action",
+        "url": null
+      },
+      "action": "Choose a known, accessible test item and record its ID and expected value. Use ASANA_GET_A_PROJECT with the same test connection.  Execute the ASANA_GET_A_PROJECT tool (or GET /projects/{project_gid}) using the target project GID.",
+      "expectedResult": "Returns HTTP 200 with project details including project GID and name. Match the expected ID and value in the response. An empty result or a different record fails this check.",
+      "check": "Confirm response contains expected project attributes. Also check which permissions were granted, and read the whole response for errors. A connected badge, a success status or an empty result alone is no proof.",
+      "ifItFails": "If HTTP 401 Unauthorized or HTTP 403 Forbidden occurs, check projects:read scope and user visibility. Check the account and connection first. For denied access, verify the granted permissions, organization policy and access to this specific resource. Never broaden permissions just to pass a test.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "projects-read"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-scopes",
+          "asana-errors"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "category": "hard-blocker",
+      "summary": "Requesting un-registered scopes or requesting specific scopes when Full permissions is selected triggers a forbidden_scopes error.",
+      "timeImpact": {
+        "min": 5,
+        "max": 15,
+        "label": "estimated",
+        "basis": "Time to adjust scopes in developer console",
+        "refs": [
+          "asana-oauth"
+        ],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Ensure requested scopes match registered individual scopes in developer console exactly, and do not specify scopes if Full permissions is set.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-oauth"
+        ]
+      },
+      "id": "blocker-forbidden-scopes",
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "category": "technical-prerequisite",
+      "summary": "Attempting to authorize an app in a workspace that is not added under Specific workspaces or set to Any workspace causes an availability error.",
+      "timeImpact": {
+        "min": 5,
+        "max": 10,
+        "label": "estimated",
+        "basis": "Time to add target workspace under distribution settings",
+        "refs": [
+          "asana-share"
+        ],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Add target workspace in developer console under Manage distribution settings or enable Any workspace.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-share"
+        ]
+      },
+      "id": "blocker-workspace-availability",
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "category": "internal-approval",
+      "summary": "Enterprise organization admin settings can block unauthorized third-party integrations until explicitly approved.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "Enterprise admin turnaround time is unknown",
+        "refs": [
+          "asana-share"
+        ],
+        "unit": "business-days"
+      },
+      "resolvedBy": "admin",
+      "nextStep": "Request Asana Enterprise admin to approve the app in Admin Console.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "asana-share",
+          "asana-gamma"
+        ]
+      },
+      "id": "blocker-enterprise-admin-restriction",
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "category": "external-approval",
+      "summary": "Check whether review applies to your distribution method.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "Check whether this distribution requires provider review. Confirm the decision date with the provider before scheduling a launch.",
+        "refs": [
+          "asana-publish"
+        ],
+        "unit": "business-days"
+      },
+      "resolvedBy": "provider",
+      "nextStep": "Check whether this distribution requires provider review. Confirm the decision date with the provider before scheduling a launch.",
+      "evidence": {
+        "label": "uncertain",
+        "refs": [
+          "asana-publish",
+          "asana-app-submission"
+        ]
+      },
+      "id": "blocker-external-review",
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "asana-main",
+      "title": "Asana",
+      "url": "https://asana.com/",
+      "publisher": "provider",
+      "accessed": "2026-12-25",
+      "via": "read"
+    },
+    {
+      "id": "asana-oauth",
+      "title": "OAuth",
+      "url": "https://developers.asana.com/docs/oauth.md",
+      "publisher": "provider",
+      "accessed": "2026-12-25",
+      "via": "read"
+    },
+    {
+      "id": "asana-scopes",
+      "title": "OAuth scopes",
+      "url": "https://developers.asana.com/docs/oauth-scopes",
+      "publisher": "provider",
+      "accessed": "2026-12-25",
+      "via": "read"
+    },
+    {
+      "id": "asana-publish",
+      "title": "Publish your app",
+      "url": "https://developers.asana.com/docs/publish-your-app",
+      "publisher": "provider",
+      "accessed": "2026-12-25",
+      "via": "read"
+    },
+    {
+      "id": "asana-share",
+      "title": "Share your app",
+      "url": "https://developers.asana.com/docs/share-your-app",
+      "publisher": "provider",
+      "accessed": "2026-12-25",
+      "via": "read"
+    },
+    {
+      "id": "asana-errors",
+      "title": "Errors",
+      "url": "https://developers.asana.com/docs/errors.md",
+      "publisher": "provider",
+      "accessed": "2026-12-25",
+      "via": "read"
+    },
+    {
+      "id": "asana-app-submission",
+      "title": "App submission",
+      "url": "https://developers.asana.com/docs/app-submission",
+      "publisher": "provider",
+      "accessed": "2026-12-25",
+      "via": "read"
+    },
+    {
+      "id": "asana-gamma",
+      "title": "Gamma + Asana • Asana",
+      "url": "https://asana.com/apps/gamma",
+      "publisher": "provider",
+      "accessed": "2026-12-25",
+      "via": "read"
+    },
+    {
+      "id": "composio-asana",
+      "title": "Composio documentation",
+      "url": "https://docs.composio.dev/toolkits/asana",
+      "publisher": "composio",
+      "accessed": "2026-12-25",
+      "via": "application"
+    }
+  ],
+  "attempts": [],
+  "corrections": [],
+  "notVerified": [
+    "Total review and approval timeline beyond initial response timeframe for Asana App Directory listing.",
+    "Enterprise administrator approval turnaround times within customer organizations."
+  ],
+  "metadata": {
+    "origin": "generated",
+    "verification": "unverified",
+    "quality": "partial",
+    "warnings": [
+      "Saved research example. The author edited the workspace, consent and test instructions after reviewing the generated output.",
+      "Default Composio auth config does not request granular scopes; custom configuration is required if specific scopes like tasks:read, tasks:write, or projects:read are needed.",
+      "Write permissions (tasks:write) do not grant read permissions (tasks:read)."
+    ],
+    "lastResearched": "2026-12-25",
+    "lastVerified": null,
+    "reviewRules": 1
+  }
+}

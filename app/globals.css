@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-paper: #f5f6fa;
+  --color-ink: #0e1424;
+  --color-body: #3c4456;
+  --color-muted: #5d6678;
+  --color-line: #e2e5ee;
+  --color-line-strong: #c3c9d8;
+
+  /* Each color has one meaning. Text or an icon always says the same.
+     Blue: recommended, primary actions, and what the developer does. */
+  --color-accent: #2a4be0;
+  --color-accent-dark: #1f39b3;
+  --color-accent-soft: #eef2ff;
+  --color-accent-line: #c5d1fd;
+
+  /* Green: easy, available, nothing to do. */
+  --color-good: #047452;
+  --color-good-soft: #e9f9f1;
+  --color-good-line: #b2e6cf;
+
+  /* Amber: conditions, and waiting for somebody else. */
+  --color-caution: #8f4a00;
+  --color-caution-soft: #fff8e8;
+  --color-caution-line: #f5dc9f;
+
+  /* Orange: high difficulty, and the main blocker. */
+  --color-risk: #b8360e;
+  --color-risk-soft: #fff2ec;
+  --color-risk-line: #fbcdb9;
+
+  /* Violet: what an agent can do. */
+  --color-agent: #6a32d0;
+  --color-agent-soft: #f5f0ff;
+  --color-agent-line: #dccbfb;
+
+  --shadow-card: 0 1px 2px rgb(14 20 36 / 0.05);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-body);
+    font-family: var(--font-sans), system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  summary,
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}

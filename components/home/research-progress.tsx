@@ -1,0 +1,257 @@
+import { useEffect, useState } from "react";
+import type { Progress } from "./live-research";
+import { clock, sources, type Entry } from "./research-stream";
+
+const stages = {
+  identify: ["Checking OAuth support", "OAuth support"],
+  investigate: ["Researching setup and approvals", "Setup & approvals"],
+  consolidate: ["Writing and validating the guide", "Write & validate"],
+};
+function describe(event: Progress): string {
+  switch (event.type) {
+    case "stage":
+      return stages[event.stage][0];
+    case "page":
+      return "";
+    case "identified":
+      return "Identified " + event.name;
+    case "confirmed":
+      return event.maySkipRegistration
+        ? "Composio offers managed OAuth"
+        : "OAuth support confirmed";
+    case "retry":
+      return "Rechecking missing information";
+    case "activity":
+      return {
+        catalog: "Checking the Composio toolkit catalog",
+        search: "Searching for developer documentation",
+        extract: "Opening documentation pages",
+        backoff: "Gemini is temporarily unavailable. Retrying once.",
+        gemini:
+          event.attempt === 2
+            ? "Waiting for Gemini · attempt 2 of 2"
+            : "Waiting for Gemini",
+        deadline: "Request timed out",
+        validate: "Validating the guide",
+        save: "Saving the guide",
+        model: "Waiting for the research service",
+      }[event.operation];
+  }
+}
+function latestStage(entries: Entry[]) {
+  const event = entries.findLast((e) => e.event.type === "stage")?.event;
+  return event?.type === "stage" ? event.stage : null;
+}
+
+export function Running({
+  entries,
+  start,
+  limit,
+  contact,
+}: {
+  entries: Entry[];
+  start: number;
+  limit: number;
+  contact: number;
+}) {
+  const [now, setNow] = useState(start);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(performance.now()), 1000);
+    return () => clearInterval(timer);
+  }, [start]);
+  const stage = latestStage(entries);
+  const index = Object.keys(stages).indexOf(stage ?? "");
+  const latest = entries.findLast((e) => describe(e.event));
+  const message = latest ? describe(latest.event) : "Connecting to the research service";
+  const elapsed = Math.max(0, now - start);
+  const idle = Math.floor((elapsed - (entries.at(-1)?.at ?? 0)) / 1000);
+  const searches = entries.reduce(
+    (count, { event }) => (event.type === "activity" ? (event.searches ?? count) : count),
+    0,
+  );
+  const count = sources(entries).opened.length;
+  const request =
+    latest?.event.type === "activity" && latest.event.operation === "gemini"
+      ? latest.event
+      : null;
+  const previous = entries.findLast(
+    (e) => e.event.type === "activity" && e.event.operation === "backoff",
+  )?.event;
+  const retry = request?.attempt === 2;
+  const reason =
+    previous?.type === "activity" && previous.status
+      ? "HTTP " + previous.status
+      : "Connection failed";
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="mb-1 text-xs font-semibold tracking-wider text-accent uppercase">
+            {stage ? "Step " + (index + 1) + " of 3" : "Connecting"}
+          </p>
+          <h2 className="text-lg font-semibold text-ink">
+            {stage ? stages[stage][0] : "Starting research"}
+          </h2>
+        </div>
+        <div className="tabular-nums">
+          <span className="text-xl font-semibold text-ink">{clock(elapsed)}</span> elapsed
+          <p className="text-xs text-muted">{clock(limit)} research limit</p>
+        </div>
+      </div>
+      <ol className="my-4 grid grid-cols-3 gap-2 text-xs">
+        {Object.values(stages).map(([, name], i) => (
+          <li
+            key={name}
+            aria-current={i === index ? "step" : undefined}
+            className={
+              "border-t-4 pt-2 " +
+              (i === index
+                ? "border-accent font-semibold text-accent"
+                : i < index
+                  ? "border-good text-good"
+                  : "border-line-strong text-muted")
+            }
+          >
+            {i < index ? "✓ " : i + 1 + ". "}
+            {name}
+          </li>
+        ))}
+      </ol>
+      <div className="rounded-lg border border-accent-line bg-accent-soft p-3 [overflow-wrap:anywhere]">
+        <p role="status" className="flex items-center gap-2 font-medium text-ink">
+          <span
+            aria-hidden="true"
+            className="size-4 shrink-0 animate-spin rounded-full border-2 border-accent border-b-transparent motion-reduce:animate-none"
+          />
+          {message}
+        </p>
+        {(retry || request?.limitMs) && (
+          <p className="mt-1 pl-6">
+            {retry && "First attempt · " + reason + ". "}
+            {request?.limitMs &&
+              "This attempt has a " + Math.ceil(request.limitMs / 1000) + "s limit."}
+          </p>
+        )}
+        {idle >= 15 && (
+          <p className="mt-1 pl-6 tabular-nums">{idle}s since the last research update</p>
+        )}
+      </div>
+      <div className="mt-3 flex flex-wrap justify-between gap-2">
+        <span>
+          {count} {count === 1 ? "page" : "pages"} opened
+          {searches > 0 ? " · " + searches + " searches" : ""}
+        </span>
+        <span className="text-muted">
+          {now - contact > 11000
+            ? "Waiting for server contact…"
+            : contact === start
+              ? "Connecting…"
+              : "Server connected"}
+        </span>
+      </div>
+      <Activity entries={entries} />
+    </div>
+  );
+}
+
+export function Activity({ entries }: { entries: Entry[] }) {
+  const { opened, found } = sources(entries);
+  return (
+    <>
+      {opened.length > 0 && (
+        <details className="mt-2">
+          <summary className="cursor-pointer py-2 font-medium text-accent">
+            View {opened.length} opened {opened.length === 1 ? "page" : "pages"}
+          </summary>
+          <ul className="space-y-2">
+            {opened.map((page) => (
+              <li key={page.url} className="[overflow-wrap:anywhere]">
+                <a
+                  href={page.url}
+                  target="_blank"
+                  rel="noreferrer nofollow"
+                  className="text-accent underline underline-offset-2"
+                >
+                  {page.title}
+                </a>
+                <span className="ml-2 text-xs text-muted">
+                  {new URL(page.url).hostname}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {entries.length > 0 && (
+        <details className="mt-1">
+          <summary className="cursor-pointer py-2 font-medium text-accent">
+            Activity &amp; technical details
+          </summary>
+          <ol>
+            {entries.map(
+              ({ event, at }, i) =>
+                describe(event) && (
+                  <li key={i} className="flex gap-3 py-1">
+                    <span className="text-muted tabular-nums">{clock(at)}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      {describe(event)}
+                      {event.type === "activity" &&
+                        !!event.status &&
+                        " HTTP " + event.status}
+                    </span>
+                  </li>
+                ),
+            )}
+          </ol>
+          {found.length > 0 && (
+            <p className="mt-2 text-muted">
+              {found.length} additional search {found.length === 1 ? "result" : "results"}{" "}
+              · unopened
+            </p>
+          )}
+        </details>
+      )}
+    </>
+  );
+}
+export function Timeout({
+  entries,
+  name,
+  elapsed,
+}: {
+  entries: Entry[];
+  name: string;
+  elapsed: number;
+}) {
+  const stage = latestStage(entries);
+  const attempt = entries.findLast(
+    ({ event }) => event.type === "activity" && event.operation === "gemini",
+  )?.event;
+  const timedOut = entries.at(-1)?.event;
+  const retry =
+    attempt?.type === "activity" &&
+    attempt.attempt === 2 &&
+    timedOut?.type === "activity" &&
+    timedOut.operation === "deadline";
+  const count = sources(entries).opened.length;
+  return (
+    <>
+      <p className="text-xs font-semibold tracking-wide text-caution uppercase">
+        Stopped after {clock(elapsed)}
+        {stage && " · " + stages[stage][1]}
+      </p>
+      <h2 className="mt-2 text-lg font-semibold text-ink [overflow-wrap:anywhere]">
+        Couldn’t finish the OAuth guide for {name}
+      </h2>
+      <p className="mt-2">
+        {count > 0 && "We opened " + count + (count === 1 ? " page. " : " pages. ")}
+        {retry
+          ? "Gemini was unavailable on the first attempt and the retry timed out."
+          : timedOut?.type === "activity" && timedOut.deadline === "attempt"
+            ? "Gemini didn’t respond within 30 seconds."
+            : "Research reached its time limit."}{" "}
+        No guide was saved.
+      </p>
+    </>
+  );
+}

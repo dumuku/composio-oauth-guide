@@ -1,0 +1,2984 @@
+{
+  "app": {
+    "id": "slack",
+    "name": "Slack",
+    "category": "Team communication",
+    "description": "Let your agent read channels, send messages and create canvases as the person who connects.",
+    "logo": "/logos/slack.svg",
+    "aliases": [],
+    "domains": [
+      "slack.com",
+      "api.slack.com",
+      "docs.slack.dev"
+    ],
+    "developerLinks": [
+      {
+        "label": "Your Slack apps",
+        "url": "https://api.slack.com/apps"
+      },
+      {
+        "label": "Slack developer documentation",
+        "url": "https://docs.slack.dev"
+      },
+      {
+        "label": "Composio auth configs",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      }
+    ],
+    "oauth": {
+      "text": "Slack supports OAuth 2.0 for apps that developers register.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-oauth"
+        ]
+      }
+    },
+    "alternatives": []
+  },
+  "composio": {
+    "toolkit": {
+      "status": "available",
+      "slug": "SLACK",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-slack"
+        ]
+      }
+    },
+    "managedOAuth": {
+      "status": "available",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-managed-apps"
+        ]
+      }
+    },
+    "constraints": [
+      {
+        "text": "Use your own Slack app if people must see your app's name on the consent screen, if you need scopes that neither managed app has (such as canvases), if you need message triggers under your own name, or if you expect high volume and don't want to share limits with other Composio customers.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-managed-vs-custom",
+            "composio-managed-apps",
+            "composio-legacy-standard"
+          ]
+        },
+        "routes": [
+          "managed"
+        ]
+      },
+      {
+        "text": "Choose Slack, not Slackbot. With Slack, your agent acts as the person who connects. Slackbot is a separate toolkit that acts as a bot, and this guide does not cover it.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-slack",
+            "composio-slackbot"
+          ]
+        }
+      },
+      {
+        "text": "Composio runs two Slack apps, so the managed route has one more choice. Pick Standard. Slack has approved it, so users see no Marketplace warning, and it reads up to 999 messages per call.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-legacy-standard",
+            "composio-standard-migration",
+            "composio-managed-apps"
+          ]
+        },
+        "routes": [
+          "managed"
+        ]
+      },
+      {
+        "text": "Pick Legacy only if your agent must react to new messages, or must search messages in a workspace on Slack's free plan. Slack has not approved Legacy: users see a warning, some workspaces block it, and it reads only 15 messages per call, about once a minute.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-legacy-standard",
+            "composio-slack"
+          ]
+        },
+        "routes": [
+          "managed"
+        ]
+      },
+      {
+        "text": "Check the Managed App box before you save. It starts on Legacy in projects created before 1 December 2026, and on Standard in newer ones. In our project it was Legacy.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-legacy-standard",
+            "slack-own-app-run"
+          ]
+        },
+        "routes": [
+          "managed"
+        ]
+      },
+      {
+        "text": "Search works differently in the two apps. On paid Slack plans, Standard searches with the tool SLACK_ASSISTANT_SEARCH_CONTEXT. On the free plan that tool fails, and only Legacy's older search tools work.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-legacy-standard"
+          ]
+        },
+        "routes": [
+          "managed"
+        ]
+      },
+      {
+        "text": "Standard and Legacy are not interchangeable. An auth config keeps the app it was created with. To switch, create a new auth config and ask everyone to connect again. Keep the old one until they have.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-legacy-standard",
+            "composio-standard-migration"
+          ]
+        },
+        "routes": [
+          "managed"
+        ]
+      },
+      {
+        "text": "One connection can cover every action that its route supports. You don't need an auth config for each one.",
+        "evidence": {
+          "label": "inferred",
+          "refs": [
+            "slack-oauth",
+            "composio-slack",
+            "slack-own-app-run"
+          ],
+          "reasoning": "Slack puts all scopes that a person grants on the same token, and one auth config can request several scopes. Our own run used only one scope."
+        }
+      },
+      {
+        "text": "Composio's form has a field for a Verification Token, which only triggers use. It probably belongs to an older setup.",
+        "evidence": {
+          "label": "inferred",
+          "refs": [
+            "slack-signing",
+            "composio-webhooks",
+            "composio-slack"
+          ],
+          "reasoning": "Slack has replaced verification tokens with signing secrets, and Composio's page about triggers on your own app asks only for the Signing Secret and an app-level token."
+        },
+        "routes": [
+          "own-app"
+        ]
+      },
+      {
+        "text": "Composio does not say whether triggers still need that field. To find out, leave it empty, set up the webhook endpoint, and post in a public test channel. If no event arrives, ask Composio's support.",
+        "evidence": {
+          "label": "uncertain",
+          "refs": [
+            "composio-slack",
+            "composio-webhooks"
+          ]
+        },
+        "routes": [
+          "own-app"
+        ]
+      }
+    ],
+    "ownAppReasons": [
+      "your own branding",
+      "canvases",
+      "high volume"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "read-channels",
+      "label": "Read public channels",
+      "description": "Finds channels and reads what people wrote, for example to summarize a discussion.",
+      "scopes": [
+        {
+          "id": "channels:read",
+          "identity": "user"
+        },
+        {
+          "id": "channels:history",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "SLACK_FETCH_CONVERSATION_HISTORY",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-slack",
+            "slack-history"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Use Standard. It reads up to 999 messages per call. Legacy gets at most 15 per call, about once a minute.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "composio-legacy-standard",
+                "slack-history"
+              ]
+            }
+          },
+          "nextStep": null
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "In the organization where you created the app, it reads up to 999 messages per request, 50 or more times a minute. In any other organization, an installation made after 29 May 2025 gets 15 messages per request, once a minute, until Slack approves the app for the Marketplace. We listed channels ourselves, but did not read messages.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "slack-history",
+                "slack-distribution",
+                "slack-own-app-run",
+                "slack-channels-read"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "The tool that reads messages needs a channel ID, not a name. SLACK_LIST_ALL_CHANNELS returns the IDs, which is why this action needs two scopes.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-slack",
+              "slack-channels-read"
+            ]
+          }
+        },
+        {
+          "text": "On Slack's free plan, only the last 90 days of messages are available.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-marketplace-rules"
+            ]
+          }
+        },
+        {
+          "text": "The low limit of 15 messages covers only two Slack methods, conversations.history and conversations.replies, which read messages and thread replies. Listing channels and sending messages are not affected. It applies to apps outside the Marketplace that were created after 29 May 2025, and to new installations of older apps. Installations made before that date, apps used only in the organization that created them, and Marketplace apps keep the normal limit.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-history",
+              "slack-replies",
+              "slack-rate-limits",
+              "slack-terms-change"
+            ]
+          }
+        }
+      ],
+      "icon": "list"
+    },
+    {
+      "id": "send-messages",
+      "label": "Send messages",
+      "description": "Posts in channels under the name of the person who connects, for example a daily update.",
+      "scopes": [
+        {
+          "id": "chat:write",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "SLACK_SEND_MESSAGE",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-slack",
+            "slack-post-message"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Use Standard. Slack has approved it, and Composio says that everything works with it except message triggers and the older search tools. We have not tried it.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "composio-legacy-standard",
+                "composio-slack"
+              ]
+            }
+          },
+          "nextStep": null
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Slack's method for sending messages needs chat:write and accepts it for a user.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "slack-post-message"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "The person who connects must be a member of the channel. Otherwise Slack answers with not_in_channel.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-post-message"
+            ]
+          }
+        },
+        {
+          "text": "Every call posts again, so a repeated call creates a duplicate. Slack accepts about one message per second.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-slack"
+            ]
+          }
+        }
+      ],
+      "icon": "send"
+    },
+    {
+      "id": "create-canvases",
+      "label": "Create canvases",
+      "description": "Writes a Slack document, for example meeting notes or a project plan.",
+      "scopes": [
+        {
+          "id": "canvases:write",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "SLACK_CREATE_CANVAS",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-slack",
+            "slack-canvas-create"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "not-covered",
+          "cause": "permission",
+          "reason": {
+            "text": "Neither of Composio's Slack apps asks for the canvas permission, so the canvas tools fail with both.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "composio-legacy-standard"
+              ]
+            }
+          },
+          "nextStep": "Use your own Slack app and add canvases:write."
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Your own app can ask for canvases:write, which is all that Slack's method needs.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "composio-legacy-standard",
+                "slack-canvas-create"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "On Slack's free plan, a canvas must belong to a channel, and each channel can have only one canvas tab.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-canvas-create"
+            ]
+          }
+        }
+      ],
+      "icon": "document"
+    }
+  ],
+  "conflicts": [],
+  "limits": [
+    {
+      "label": "Until Slack lists your app, it reads 15 messages per minute",
+      "detail": {
+        "text": "This applies in customers' workspaces to installations made after 29 May 2025. Slack answers one request a minute with at most 15 messages. The limit ends when your app is approved for the Marketplace.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "slack-rate-limits",
+            "slack-terms-change",
+            "slack-history"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": [
+          "read-channels"
+        ]
+      }
+    },
+    {
+      "label": "A pilot needs no review, but a commercial release does",
+      "detail": {
+        "text": "Slack calls it commercial as soon as users could pay for your product, even if the Slack app itself is free.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "slack-distribution",
+            "slack-api-terms"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "Choose Standard, not Legacy",
+      "detail": {
+        "text": "Composio runs two Slack apps. Slack has approved Standard. Legacy shows people a warning, and reads only 15 messages per call.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-legacy-standard",
+            "composio-managed-apps"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "Only 90 days of messages on Slack's free plan",
+      "detail": {
+        "text": "Older messages are not available to any app on the free plan.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "slack-marketplace-rules"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-channels"
+        ]
+      }
+    },
+    {
+      "label": "Your agent can post only in channels that you have joined",
+      "detail": {
+        "text": "Otherwise Slack answers with not_in_channel. A repeated call posts the message twice.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "slack-post-message",
+            "composio-slack"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "send-messages"
+        ]
+      }
+    },
+    {
+      "label": "One canvas tab per channel on Slack's free plan",
+      "detail": {
+        "text": "On the free plan, a canvas must belong to a channel.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "slack-canvas-create"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "create-canvases"
+        ]
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "route": "managed",
+      "audience": "personal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. You connect through Composio's Slack app and register nothing with Slack.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-managed-apps"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "ordinary-consent",
+        "activeWorkMinutes": {
+          "min": 5,
+          "max": 15,
+          "label": "estimated",
+          "basis": "Our estimate from the number of dashboard steps. We have not timed this route.",
+          "refs": [
+            "composio-legacy-standard"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "You own the workspace, so nobody else has to agree.",
+          "refs": [
+            "slack-app-approval"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Slack has already approved Composio's Standard app.",
+          "refs": [
+            "composio-managed-apps"
+          ]
+        },
+        "primaryBlocker": null
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You connect a workspace that you own.",
+        "You pick the Standard app.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "managed",
+      "audience": "internal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. Everyone on your team can connect through Composio's Slack app, also in production.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-managed-vs-custom"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 5,
+          "max": 15,
+          "label": "estimated",
+          "basis": "Our estimate from the number of dashboard steps. We have not timed this route.",
+          "refs": [
+            "composio-legacy-standard"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "There is no wait if your workspace does not require app approval, which is Slack's default. If it does, a workspace owner decides, and nobody publishes how long that takes.",
+          "refs": [
+            "slack-app-approval"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Slack has already approved Composio's Standard app.",
+          "refs": [
+            "composio-managed-apps"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "summary": "Your workspace may require an owner to approve the app first.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "Your workspace owner decides. We did not test an approval.",
+            "refs": [],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Ask a workspace owner whether Require approved apps is on. If it is, ask the owner to connect first: an app that an owner installs counts as approved for everyone.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-app-approval",
+              "slack-app-requests"
+            ]
+          },
+          "label": "Your workspace owner may need to approve the app"
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You pick the Standard app.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "managed",
+      "audience": "external",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. Customers connect through Composio's Slack app, also in production. Slack's consent screen shows Composio's app, not yours.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-managed-vs-custom"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 5,
+          "max": 15,
+          "label": "estimated",
+          "basis": "Our estimate from the number of dashboard steps. We have not timed this route.",
+          "refs": [
+            "composio-legacy-standard"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Customers don't wait if their workspace does not require app approval, which is Slack's default. For the others, their own workspace owner decides, and nobody publishes how long that takes.",
+          "refs": [
+            "slack-app-approval"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Slack has already approved Composio's Standard app.",
+          "refs": [
+            "composio-managed-apps"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "summary": "A customer's workspace may require its owner to approve the app first.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "Each customer's workspace owner decides. We did not test an approval.",
+            "refs": [],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Tell customers before they connect that a workspace owner may have to approve the app, and send them the list of scopes. Start with customers who need no approval.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-app-approval",
+              "composio-slack"
+            ]
+          },
+          "label": "A customer's workspace owner may need to approve the app"
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You pick the Standard app.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "personal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. Your app works in the workspace where you create it. We connected one this way.",
+          "evidence": {
+            "label": "tested",
+            "refs": [
+              "slack-own-app-run",
+              "slack-distribution"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "ordinary-consent",
+        "activeWorkMinutes": {
+          "min": 10,
+          "max": 30,
+          "label": "estimated",
+          "basis": "Our estimate for starting from nothing. Our own run took about 6 minutes until the connection was active, but the Slack app already existed and an agent did most of the clicking.",
+          "refs": [
+            "slack-own-app-run"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "You own the workspace, so nobody else has to agree.",
+          "refs": [
+            "slack-app-approval"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Slack reviews apps only for its Marketplace. An app that stays in its own workspace does not need that.",
+          "refs": [
+            "slack-distribution"
+          ]
+        },
+        "primaryBlocker": null
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You connect a workspace that you own.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "internal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. Teammates can use your app in the workspace where you create it, and Slack does not review it. If you also need a workspace outside your organization, follow the steps for customers.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-distribution"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 15,
+          "max": 45,
+          "label": "estimated",
+          "basis": "Our estimate for your own workspace, plus time to write an approval request and send connection links. We did not time those parts.",
+          "refs": [
+            "slack-own-app-run"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "There is no wait if your workspace does not require app approval, which is Slack's default. If it does, a workspace owner decides, and nobody publishes how long that takes.",
+          "refs": [
+            "slack-app-approval"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Slack reviews apps only for its Marketplace. An app that stays in its own workspace does not need that.",
+          "refs": [
+            "slack-distribution"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "summary": "Your workspace may require an owner to approve the app first.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "Your workspace owner decides. We did not test an approval.",
+            "refs": [],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Ask a workspace owner whether Require approved apps is on. If it is, send them the app's purpose and the exact scopes before your team connects.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-app-approval",
+              "slack-app-requests"
+            ]
+          },
+          "label": "Your workspace owner may need to approve the app"
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Your team uses one workspace.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "external",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes, in two stages. A pilot with early customers needs no review by Slack. A commercial release must go through Slack's Marketplace, which reviews your app. Slack calls it commercial as soon as users could pay for your product, even if the Slack app itself is free.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-distribution",
+              "slack-api-terms"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "detailed-evidence-or-demo",
+        "activeWorkMinutes": {
+          "min": 240,
+          "max": null,
+          "label": "estimated",
+          "basis": "Our estimate for a commercial release: at least half a day for the setup, a landing page, a privacy policy, a support contact, a test account and a demo video. Finding 10 workspaces comes on top. We did not prepare a submission, so we give no upper limit. A pilot takes less: the setup, a privacy policy and a user agreement.",
+          "refs": [
+            "slack-review",
+            "slack-marketplace-rules",
+            "slack-api-terms"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Each customer's workspace owner decides, and nobody publishes how long that takes. Some workspaces accept only Marketplace apps. Ask each customer before they connect.",
+          "refs": [
+            "slack-app-approval",
+            "slack-distribution"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "documented",
+          "basis": "A pilot needs no review. For a commercial release, Slack says that first feedback takes up to 10 business days, and that feedback in the functional review generally takes up to 10 weeks. Corrections add time. Your app's submission page shows Slack's current estimate.",
+          "refs": [
+            "slack-review",
+            "slack-distribution"
+          ],
+          "typical": "First feedback within 10 days, then up to 10 weeks"
+        },
+        "primaryBlocker": {
+          "category": "external-approval",
+          "summary": "For a commercial release, Slack must review your app, and you can't submit it until 10 active workspaces have installed it.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "documented",
+            "basis": "Slack publishes only typical review times. Nobody can say how long it takes you to find 10 workspaces.",
+            "refs": [
+              "slack-review"
+            ],
+            "unit": "business-days"
+          },
+          "resolvedBy": "provider",
+          "nextStep": "Start a pilot with early customers, which needs no review. Prepare the submission at the same time.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "slack-review",
+              "slack-install-count"
+            ]
+          },
+          "label": "Commercial release: 10 active workspaces, then Slack's review"
+        }
+      },
+      "exceptions": [
+        {
+          "capabilities": [
+            "read-channels"
+          ],
+          "reason": {
+            "text": "Slack says it is unlikely to approve history scopes for users without a clear use case. It also examines every app with a history scope more closely.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "slack-marketplace-rules"
+              ]
+            }
+          },
+          "facts": {
+            "primaryBlocker": {
+              "category": "external-approval",
+              "summary": "For a commercial release, Slack must review your app, and it may refuse the scope for reading messages.",
+              "timeImpact": {
+                "min": 0,
+                "max": null,
+                "label": "documented",
+                "basis": "Slack publishes only typical review times. A refusal would add time that nobody can state in advance.",
+                "refs": [
+                  "slack-review"
+                ],
+                "unit": "business-days"
+              },
+              "resolvedBy": "provider",
+              "nextStep": "Explain in your submission why your product needs channels:history. A pilot with early customers needs no review.",
+              "evidence": {
+                "label": "documented",
+                "refs": [
+                  "slack-marketplace-rules",
+                  "slack-review"
+                ]
+              },
+              "label": "Commercial release: Slack may refuse the scope for reading"
+            }
+          }
+        }
+      ],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You release the app commercially, so Slack's Marketplace review applies.",
+        "Finding 10 pilot customers is not included, because nobody can say how long it takes you.",
+        "Time for code in your own application is not included."
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A Slack account in the workspace you want to connect. For a first test, use a workspace that you own.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-slack"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Slack account in the workspace"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A Composio project, its API key, and Composio's SDK for Python or TypeScript in your application. The API key is under Settings in the Composio dashboard.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-quickstart"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Composio project and API key"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "If an agent should do the browser steps, a browser that it can control and where you are signed in to Slack and Composio. You can also do every step yourself.",
+        "evidence": {
+          "label": "tested",
+          "refs": [
+            "slack-own-app-run"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Browser your agent can control (optional)"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "If an agent should do the browser steps, a browser that it can control and where you are signed in to Composio. You can also do every step yourself.",
+        "evidence": {
+          "label": "inferred",
+          "refs": [
+            "slack-own-app-run"
+          ],
+          "reasoning": "An agent completed the same kind of form in Composio's dashboard during our own-app run."
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Browser your agent can control (optional)"
+    },
+    {
+      "neededFrom": "admin",
+      "requirement": {
+        "text": "The name of a workspace owner or app manager who can approve apps, if your workspace requires approval.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "slack-app-requests"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "label": "Name of a workspace owner"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A privacy policy and a user agreement. Slack requires both as soon as people outside your organization use your app, also in a pilot.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "slack-api-terms"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Privacy policy and user agreement"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "For a commercial release: 10 active workspaces that use the app, a public landing page and a support contact.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "slack-review",
+            "slack-marketplace-rules"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "For commercial release: 10 workspaces, landing page, support"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "For a commercial release: an app that does something useful inside Slack. An agent that only reads channels may not qualify.",
+        "evidence": {
+          "label": "inferred",
+          "refs": [
+            "slack-marketplace-rules"
+          ],
+          "reasoning": "Slack does not list apps without functionality in Slack, and an agent that only reads shows nothing there."
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "For commercial release: an app that fits Marketplace rules"
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "phase": "setup",
+      "title": "Create the Slack app",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "An app name and the list of scopes to add.",
+      "location": {
+        "label": "Your Slack apps",
+        "url": "https://api.slack.com/apps"
+      },
+      "action": "Click Create New App. If Slack asks how to start, choose From scratch or Pick features, not the option with a manifest. Enter a name, which people will see when they connect, choose your workspace, and create the app. If Slack warns that the app can't do anything yet, click Create Anyway.",
+      "expectedResult": "Slack opens the settings of your new app.",
+      "check": "Slack does not review anything at this point. Creating an app, installing it and offering it to others are separate stages.",
+      "ifItFails": "If the screen looks different, take the option that asks only for a name and a workspace. Slack's page, Composio's page and our run each showed other wording.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-create-app",
+          "composio-slack"
+        ]
+      }
+    },
+    {
+      "id": "start-auth-config",
+      "phase": "setup",
+      "title": "Copy the redirect URL from Composio",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Composio dashboard, Auth Configs",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "Click Create, choose Slack (not Slackbot), enter a name, and select Your Own Credentials. Copy the redirect URL that the form shows, and keep the form open. Slack sends people back to this address after they consent.",
+      "expectedResult": "You have the redirect URL for this auth config.",
+      "check": "Use the URL from your own form, even if an article shows another one. Composio's pages mention two: one ends in /api/v1/auth-apps/add, which our form showed, and the other in /api/v3/toolkits/auth/callback.",
+      "ifItFails": "If you see no redirect URL, check that Your Own Credentials is selected and not Composio Managed.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "slack-own-app-run",
+          "composio-callback"
+        ]
+      }
+    },
+    {
+      "id": "save-redirect",
+      "phase": "setup",
+      "title": "Save the redirect URL in Slack",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your Slack app, OAuth & Permissions, Redirect URLs",
+        "url": "https://api.slack.com/apps"
+      },
+      "action": "Click Add New Redirect URL, paste the URL, and click Add. Then click Save URLs, which is a separate button and easy to miss.",
+      "expectedResult": "The URL is still listed after you reload the page.",
+      "check": null,
+      "ifItFails": "If Slack later reports a redirect error, compare the two URLs character by character and click Save URLs again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "slack-own-app-run",
+          "composio-slack"
+        ]
+      }
+    },
+    {
+      "id": "add-user-scopes",
+      "phase": "setup",
+      "title": "Add the scopes in Slack",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your Slack app, OAuth & Permissions, Scopes",
+        "url": "https://api.slack.com/apps"
+      },
+      "action": "Under User Token Scopes, add the scope for each capability you need: channels:read and channels:history to read channels, chat:write to send messages, canvases:write to create canvases. Leave Bot Token Scopes empty.",
+      "expectedResult": "User Token Scopes lists exactly the scopes you need.",
+      "check": "Slack's own quickstart adds bot scopes. Composio's Slack toolkit acts as the person who connects, so it needs user scopes.",
+      "ifItFails": "If Slack says to add at least one feature or permission scope, the list is still empty.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "slack-own-app-run",
+          "composio-slack",
+          "slack-install-requirement"
+        ]
+      }
+    },
+    {
+      "id": "match-scopes",
+      "phase": "setup",
+      "title": "Reduce the scopes in Composio",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "The open auth config form in Composio",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "The form starts with 47 scopes selected. Remove all of them except the ones you added in Slack.",
+      "expectedResult": "Composio and Slack list the same scopes.",
+      "check": "Do this before anyone connects. Slack adds new scopes to an existing token and never removes old ones.",
+      "ifItFails": "If Slack shows a scope error when you connect, Composio is asking for a scope that your Slack app does not have. Compare the two lists.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "slack-own-app-run",
+          "composio-slack",
+          "slack-oauth"
+        ]
+      }
+    },
+    {
+      "id": "add-canvas-scope",
+      "phase": "setup",
+      "title": "Add the canvas scope in Composio",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "The open auth config form in Composio",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "In the same scope field, add canvases:write. Composio does not select it for you.",
+      "expectedResult": "Composio lists canvases:write, exactly as Slack does.",
+      "check": "Composio describes this scope as not granted by default. We did not add it in our run.",
+      "ifItFails": "If a canvas tool fails with missing_scope later, the scope is missing in one of the two lists. Add it there and connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "create-canvases"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-slack",
+          "composio-legacy-standard"
+        ]
+      }
+    },
+    {
+      "id": "enter-credentials",
+      "phase": "setup",
+      "title": "Enter the client ID and secret yourself",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The client ID, which is not secret, and every other field of the form.",
+      "location": {
+        "label": "Your Slack app, Basic Information, App Credentials",
+        "url": "https://api.slack.com/apps"
+      },
+      "action": "Copy the Client ID and Client Secret into Composio's form, then click Create Auth Config. Move the secret yourself, and never paste it into a chat with an agent.",
+      "expectedResult": "The auth config shows Enabled, with no connected accounts yet.",
+      "check": "You need only these two values to connect accounts. The Signing Secret, the Verification Token and app-level tokens are for triggers.",
+      "ifItFails": "If connecting fails later because of the client ID or secret, copy both values again from the same Slack app.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "slack-own-app-run",
+          "composio-slack",
+          "composio-webhooks"
+        ]
+      }
+    },
+    {
+      "id": "create-managed-config",
+      "phase": "setup",
+      "title": "Create an auth config with the Standard app",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Composio dashboard, Auth Configs",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "Click Create, choose Slack (not Slackbot), enter a name and click Next. Keep Composio Managed. Set Managed App to Standard. Keep only the scopes you need: channels:read and channels:history to read channels, chat:write to send messages. Then click Create Auth Config.",
+      "expectedResult": "The new auth config is listed, with no connected accounts yet.",
+      "check": "Check the Managed App box even if you didn't touch it. Older projects start on Legacy, and you can't change the app later.",
+      "ifItFails": "If the form does not offer a scope you need, use your own Slack app instead.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-legacy-standard",
+          "composio-standard-migration",
+          "composio-scopes"
+        ]
+      }
+    },
+    {
+      "id": "use-auth-config",
+      "phase": "setup",
+      "title": "Use this auth config in your code",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your application's code. Composio's page has complete examples",
+        "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app"
+      },
+      "action": "Copy the auth config ID, which starts with ac_. An auth config that you made in the dashboard also needs one setting: update it in code with is_enabled_for_tool_router set to true (isEnabledForToolRouter in TypeScript). Then create a session with your own ID for the user, and pass the auth config ID under slack in auth_configs (Python) or authConfigs (TypeScript).",
+      "expectedResult": "You have a session. It is Composio's link between one user, their connected accounts and the tools.",
+      "check": "If you leave out the auth config ID, the session uses Composio's default Slack app instead of the one you set up.",
+      "ifItFails": "If creating the session fails, check that the API key belongs to the project that holds the auth config.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-managed-vs-custom",
+          "composio-session-account"
+        ]
+      }
+    },
+    {
+      "id": "approve-managed-app",
+      "phase": "approval",
+      "title": "Get Composio's app approved in your workspace",
+      "onlyIf": "your workspace requires app approval",
+      "owner": "you",
+      "performer": "admin",
+      "agentPrepares": "A short message to the owner: what your agent does, that it acts as the person who connects, and why it needs each scope.",
+      "location": {
+        "label": "Slack. Owners get the request as a Slack message",
+        "url": null
+      },
+      "action": "Skip this step if you own the workspace. Otherwise, ask a workspace owner whether Require approved apps is on. If it is off, you are done here. If it is on, ask the owner to connect first, or send the request that Slack shows when you connect.",
+      "expectedResult": "The owner tells you that the app is approved, or that no approval is needed.",
+      "check": "Slack has approved the Standard app for its Marketplace. That does not replace your own workspace's approval.",
+      "ifItFails": "If the owner restricts the app, nobody in the workspace can install or request it. Ask which scope caused concern.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "your workspace owner",
+        "materials": [
+          "What the app does, and that it acts as the person who connects",
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": "Test in a workspace that you own."
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-app-approval",
+          "slack-app-requests"
+        ]
+      }
+    },
+    {
+      "id": "approve-own-app",
+      "phase": "approval",
+      "title": "Get your app approved in your workspace",
+      "onlyIf": "your workspace requires app approval",
+      "owner": "you",
+      "performer": "admin",
+      "agentPrepares": "A short request: what the app does, that it acts as the person who connects, and why it needs each scope.",
+      "location": {
+        "label": "Slack. Owners get the request as a Slack message",
+        "url": null
+      },
+      "action": "Skip this step if you own the workspace. Otherwise, ask a workspace owner whether Require approved apps is on. If it is off, you are done here. If it is on, send the request that Slack shows when you connect.",
+      "expectedResult": "The owner tells you that the app is approved, or that no approval is needed.",
+      "check": "Composio's page suggests that your own app avoids this approval. Slack's help page mentions approval for internally developed apps too, so ask first.",
+      "ifItFails": "If the owner restricts the app, nobody in the workspace can install or request it. Ask which scope caused concern.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "your workspace owner",
+        "materials": [
+          "What the app does, and that it acts as the person who connects",
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": "Create a second app in a workspace that you own and test there. An app works only in the workspace where you created it."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-app-approval",
+          "slack-app-requests",
+          "slack-distribution",
+          "composio-slack"
+        ]
+      }
+    },
+    {
+      "id": "connect-account",
+      "phase": "approval",
+      "title": "Connect your own account",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The code that asks for the link. You review the permissions and give consent.",
+      "location": {
+        "label": "Your code, in the session you created",
+        "url": "https://docs.composio.dev/docs/authentication/manually-authenticating"
+      },
+      "action": "Call session.authorize(\"slack\") and open the link that it returns. In Slack, check the workspace, the app name and the permissions, then click Allow.",
+      "expectedResult": "The connected account changes from Initiated to Active.",
+      "check": "You can also click Connect Account in the dashboard, as we did with our own app. An account made there can belong to a different user ID, and then your session does not find it.",
+      "ifItFails": "If it stays Initiated, nobody finished the consent. Slack may have opened a separate window that is hidden or blocked. Find it, or allow pop-ups and connect again.",
+      "approval": {
+        "kind": "workspace-consent",
+        "reviewer": "you, as the person who connects",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-connection-status",
+          "composio-session-account"
+        ]
+      }
+    },
+    {
+      "id": "check-marketplace-fit",
+      "phase": "approval",
+      "title": "Check early whether Slack would list your app",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "A comparison of your app with Slack's list.",
+      "location": {
+        "label": "Slack: apps unsuitable for the Marketplace",
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements#suitable"
+      },
+      "action": "Do this before you invest in a pilot, if you plan a commercial release. (Slack's commercial rule does not cover an app that you built for a single customer.) Compare your app with Slack's list of unsuitable apps. It names apps without functionality in Slack, apps that export or back up messages, and apps that only provide an MCP server.",
+      "expectedResult": "Nothing on the list describes your app.",
+      "check": "Slack also returns apps that use user scopes without needing them. Be ready to explain why your app acts as a person and not as a bot.",
+      "ifItFails": "If your app is on the list, add a feature that people use inside Slack, or use Composio's Standard app for everything that it covers.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "nobody yet. You check this yourself",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-marketplace-rules",
+          "slack-api-terms"
+        ]
+      },
+      "onlyIf": "you release the app commercially"
+    },
+    {
+      "id": "activate-distribution",
+      "phase": "approval",
+      "title": "Turn on distribution for a pilot",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "A comparison of your app's settings with Slack's checklist.",
+      "location": {
+        "label": "Your Slack app, Manage Distribution",
+        "url": "https://api.slack.com/apps"
+      },
+      "action": "Under Share Your App with Other Workspaces, complete every item in the checklist and click Activate Public Distribution.",
+      "expectedResult": "Slack shows a link that installs the app in other workspaces.",
+      "check": "Slack does not review this and does not list your app. It is meant for a pilot with early customers. Commercial distribution needs the Marketplace.",
+      "ifItFails": "If a customer sees invalid_team_for_non_distributed_app, distribution is still off.",
+      "approval": {
+        "kind": "distribution",
+        "reviewer": "nobody. You confirm Slack's checklist",
+        "materials": [
+          "A privacy policy and a user agreement",
+          "Redirect URLs that use HTTPS",
+          "Every item in Slack's checklist"
+        ],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-distribution",
+          "slack-oauth",
+          "slack-api-terms"
+        ]
+      }
+    },
+    {
+      "id": "approve-managed-customer",
+      "phase": "approval",
+      "title": "Get approval in each customer's workspace",
+      "onlyIf": "a customer's workspace requires app approval",
+      "owner": "you",
+      "performer": "admin",
+      "agentPrepares": "A message for customers: what your product does in Slack, that it acts as the person who connects, and why it needs each scope.",
+      "location": {
+        "label": "The customer's Slack workspace",
+        "url": null
+      },
+      "action": "Ask each customer whether their workspace requires app approval. If it does, their workspace owner approves Composio's app before people connect.",
+      "expectedResult": "The customer tells you that the app is approved, or that no approval is needed.",
+      "check": "Slack has approved the Standard app for its Marketplace. That does not replace the approval in a customer's workspace.",
+      "ifItFails": "If the owner refuses, ask which scope caused concern and whether you can do without it.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "each customer's workspace owner",
+        "materials": [
+          "What the app does, and that it acts as the person who connects",
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": "Connect customers whose workspaces need no approval."
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-app-approval",
+          "slack-app-requests",
+          "composio-managed-apps"
+        ]
+      }
+    },
+    {
+      "id": "approve-own-customer",
+      "phase": "approval",
+      "title": "Get approval in each customer's workspace",
+      "onlyIf": "a customer's workspace requires app approval",
+      "owner": "you",
+      "performer": "admin",
+      "agentPrepares": "A message for customers: what the app does, that it acts as the person who connects, and why it needs each scope.",
+      "location": {
+        "label": "The customer's Slack workspace",
+        "url": null
+      },
+      "action": "Ask each customer whether their workspace requires app approval, and whether it accepts apps from outside the Marketplace. If it requires approval, their workspace owner approves your app before people connect.",
+      "expectedResult": "The customer tells you that the app is approved, or that no approval is needed.",
+      "check": "Until Slack lists your app, it counts as unlisted in every workspace outside your organization.",
+      "ifItFails": "If a workspace accepts only Marketplace apps, your app can't be installed there yet. Composio's Standard app can, for everything that it covers.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "each customer's workspace owner",
+        "materials": [
+          "What the app does, and that it acts as the person who connects",
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": "Connect customers whose workspaces need no approval."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-app-approval",
+          "slack-distribution",
+          "composio-managed-apps"
+        ]
+      }
+    },
+    {
+      "id": "connect-users",
+      "phase": "approval",
+      "title": "Let your users connect their own accounts",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The code that creates a session for each user and calls session.authorize(\"slack\").",
+      "location": {
+        "label": "Your application",
+        "url": "https://docs.composio.dev/docs/authentication/manually-authenticating"
+      },
+      "action": "Create a session for each user with that user's own ID, and send them the link from session.authorize(\"slack\"). They choose their workspace, review the permissions and click Allow.",
+      "expectedResult": "Each person has their own Active connected account in Composio.",
+      "check": "Each connection acts as the person who made it. Never share one connection between people.",
+      "ifItFails": "If a connection stays Initiated, that person did not finish. Send them a new link.",
+      "approval": {
+        "kind": "workspace-consent",
+        "reviewer": "each person who connects",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-connection-status",
+          "composio-session-account",
+          "slack-marketplace-rules"
+        ]
+      }
+    },
+    {
+      "id": "reach-ten-workspaces",
+      "phase": "approval",
+      "title": "Reach 10 active workspaces",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "An invitation for early customers and a test checklist.",
+      "location": {
+        "label": "Your pilot customers",
+        "url": null
+      },
+      "action": "For a commercial release, find 10 organizations that install your app. In workspaces other than your own, test the whole path as a new customer would: installing, setting up, using and removing the app.",
+      "expectedResult": "At least 10 workspaces that used Slack in the past 28 days have your app installed. Sandboxes don't count.",
+      "check": "You can't submit the app before this, and the number must stay at 10 or more during the whole review. If you plan to list the app, Slack lets you charge customers in the meantime.",
+      "ifItFails": "If you start without customers, this can take longer than the review itself. Until then, use Composio's Standard app for everything that it covers. It needs no review of your own.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "Slack checks the number when you submit",
+        "materials": [
+          "10 active workspaces with the app installed"
+        ],
+        "meanwhile": "Prepare the submission. That step does not depend on this one."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-review",
+          "slack-install-count",
+          "slack-marketplace-rules"
+        ]
+      },
+      "onlyIf": "you release the app commercially"
+    },
+    {
+      "id": "prepare-submission",
+      "phase": "approval",
+      "title": "Prepare the Marketplace submission",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Draft listing text, a reason for each scope, and a script for the demo video.",
+      "location": {
+        "label": "Slack: how to submit",
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide#how-to-submit"
+      },
+      "action": "Publish a landing page, a privacy policy and a support contact. Record a video of the app from installation to removal. Create a test account for every service that Slack needs to try the app.",
+      "expectedResult": "Everything under Have ready below exists, and each scope has a reason that describes a feature.",
+      "check": "Settle the scopes now. Slack reviews only scopes that a working feature uses, and new scopes need another review.",
+      "ifItFails": "If you can't explain why the app needs a scope, remove the scope.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "Slack's Marketplace team, after you submit",
+        "materials": [
+          "A public landing page with a privacy policy and a support contact",
+          "A video of installation, setup, use and removal",
+          "Test accounts with dummy data",
+          "A reason for each scope"
+        ],
+        "meanwhile": "Continue the pilot."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-review",
+          "slack-marketplace-rules"
+        ]
+      },
+      "onlyIf": "you release the app commercially"
+    },
+    {
+      "id": "submit-marketplace",
+      "phase": "approval",
+      "title": "Submit the app and pass the preliminary review",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "A check of the listing, links and scopes against Slack's guidelines.",
+      "location": {
+        "label": "Your Slack app, Submit to the Slack Marketplace",
+        "url": "https://api.slack.com/apps"
+      },
+      "action": "Submit the app once 10 active workspaces use it and the materials are ready. Slack checks the listing, the links, the scopes and whether the app installs. It does not test the features yet.",
+      "expectedResult": "Slack assigns the submission to a reviewer for the functional review.",
+      "check": "Slack says that feedback takes up to 10 business days. This part repeats until nothing is missing.",
+      "ifItFails": "Fix every point before you submit again. Each new submission during this part puts you at the back of the queue.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "Slack's Marketplace team",
+        "materials": [
+          "The materials from the previous step"
+        ],
+        "meanwhile": "Continue the pilot, and keep at least 10 active workspaces."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-review",
+          "slack-install-count"
+        ]
+      },
+      "onlyIf": "you release the app commercially"
+    },
+    {
+      "id": "pass-functional-review",
+      "phase": "approval",
+      "title": "Pass the functional review and publish",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Fixes for the points that Slack raises.",
+      "location": {
+        "label": "Your Slack app, Submit to the Slack Marketplace",
+        "url": "https://api.slack.com/apps"
+      },
+      "action": "Slack installs and tests the app. Answer its questions and fix what it finds. After approval, publish the app from the same page when you are ready.",
+      "expectedResult": "Slack approves the app, and you can publish it.",
+      "check": "Slack says that feedback generally takes up to 10 weeks for a new app. That is not a guaranteed maximum. The submission page shows the current estimate.",
+      "ifItFails": "Fix the points and submit again. In this part you keep your place in the queue.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "Slack's Marketplace team",
+        "materials": [
+          "Quick answers to the reviewer's questions"
+        ],
+        "meanwhile": "Continue the pilot. Don't announce a release date that depends on the review."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-review"
+        ]
+      },
+      "onlyIf": "you release the app commercially"
+    },
+    {
+      "id": "test-list-channels",
+      "phase": "validation",
+      "title": "List a few public channels",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Call session.execute(\"SLACK_LIST_ALL_CHANNELS\", ...) with the argument limit set to 5. It only reads data.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and you recognize the channel names in data.",
+      "check": "In our run, this returned channels with channels:read as the only scope. The limit is the size of one page, not the number of channels. Private channels are not included.",
+      "ifItFails": "If the error is missing_scope, add channels:read to the auth config, and to your Slack app if you use your own. Then connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-channels"
+        ]
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "slack-own-app-run",
+          "composio-slack",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-list-channels-managed",
+      "phase": "validation",
+      "title": "List a few public channels",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Call session.execute(\"SLACK_LIST_ALL_CHANNELS\", ...) with the argument limit set to 5. It only reads data.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and you recognize the channel names in data.",
+      "check": "The limit is the size of one page, not the number of channels. Private channels are not included.",
+      "ifItFails": "If the error is missing_scope, add channels:read to the auth config and connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-channels"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-slack",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-read-messages",
+      "phase": "validation",
+      "title": "Read messages from a test channel",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Pick a public channel without sensitive content. Call session.execute(\"SLACK_FETCH_CONVERSATION_HISTORY\", ...) with the arguments channel (an ID from the list of channels) and limit set to 5. The response contains message text.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and you recognize the latest messages in data.",
+      "check": "Replies in threads are not included. They need the tool SLACK_FETCH_MESSAGE_THREAD_FROM_A_CONVERSATION.",
+      "ifItFails": "If the error is missing_scope, add channels:history to the auth config, and to your Slack app if you use your own. Then connect again. If it is channel_not_found, check that you used the ID and not the name.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-channels"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-slack",
+          "slack-history",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-send-message",
+      "phase": "validation",
+      "title": "Send one message to a test channel",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Pick a public test channel that you are a member of. Call session.execute(\"SLACK_SEND_MESSAGE\", ...) once, with the arguments channel (its name or ID) and markdown_text. People in the channel will see the message.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and the message appears in Slack under your name.",
+      "check": "Look in Slack itself. If you are unsure whether the call worked, don't repeat it before you looked, because every call posts again.",
+      "ifItFails": "If the error is not_in_channel, join the channel first. If it is missing_scope, add chat:write to the auth config, and to your Slack app if you use your own. Then connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "send-messages"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-slack",
+          "slack-post-message",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-create-canvas",
+      "phase": "validation",
+      "title": "Create one canvas in a test channel",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Pick a test channel that has no canvas yet. Call session.execute(\"SLACK_CREATE_CANVAS\", ...) once, with the arguments title and channel_id. People in the channel will see the canvas.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and the channel shows a new canvas tab.",
+      "check": "Open the canvas in Slack. Delete it there when you are done.",
+      "ifItFails": "If the error is missing_scope, add canvases:write in Slack and in the auth config, and connect again. If it is free_team_canvas_tab_already_exists, choose a channel without a canvas.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "create-canvases"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-slack",
+          "slack-canvas-create",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "confirm-access",
+      "phase": "validation",
+      "title": "Confirm that nothing extra was granted",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Run a read-only tool whose scope you left out. SLACK_FETCH_TEAM_INFO is a good choice: it needs team:read, which this guide never asks for. Read result_type and error in the response.",
+      "expectedResult": "The call fails with missing_scope.",
+      "check": "Don't rely on the HTTP status or on Active. In our run, SLACK_FETCH_TEAM_INFO was refused with HTTP 200 while the account was Active.",
+      "ifItFails": "If the call works, the connection has more access than you planned. Ask a workspace admin to remove the app in Slack under Manage apps, reduce the scopes, and connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "slack-own-app-run",
+          "slack-responses",
+          "composio-executing",
+          "composio-slack",
+          "slack-team-info"
+        ]
+      }
+    },
+    {
+      "id": "confirm-access-managed",
+      "phase": "validation",
+      "title": "Confirm that nothing extra was granted",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Run a read-only tool whose scope you left out. SLACK_FETCH_TEAM_INFO is a good choice: it needs team:read, which this guide never asks for. Read result_type and error in the response.",
+      "expectedResult": "The call fails with missing_scope.",
+      "check": "Don't rely on the HTTP status or on Active. Slack reports a missing scope in the response body, and we saw the same in our own-app run.",
+      "ifItFails": "If the call works, the connection has more access than you planned. Ask a workspace admin to remove the app in Slack under Manage apps, reduce the scopes, and connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-responses",
+          "composio-executing",
+          "composio-slack",
+          "slack-team-info"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "id": "missing-scope",
+      "category": "technical-prerequisite",
+      "summary": "A tool fails with missing_scope, although the account is Active.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We saw the error but did not time the fix.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Read the missing scope in the response. Add it to the auth config and, if you use your own app, under User Token Scopes in Slack. Then connect again. We saw this error with our own app, in a response with HTTP 200.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-team-info",
+          "slack-responses",
+          "composio-slack",
+          "slack-own-app-run"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "account-not-found",
+      "category": "technical-prerequisite",
+      "summary": "The account is Active, but your session can't find it.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Check that the session uses the same user ID and the same auth config as the account, and that is_enabled_for_tool_router is on. You can't change the user ID of an existing account, so connect again under the right one.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-session-account"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "connection-stays-initiated",
+      "category": "technical-prerequisite",
+      "summary": "The connection stays Initiated.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "Our first attempt stalled and the second worked. We did not time the delay.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Nobody finished the consent. Look for a separate Slack window, allow pop-ups, check the workspace, and connect again. This happened once with our own app. The old attempt can stay in the list until it expires.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-connection-status",
+          "slack-own-app-run"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "redirect-mismatch",
+      "category": "technical-prerequisite",
+      "summary": "Slack reports a redirect URL error, such as bad_redirect_uri.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this error.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Copy the redirect URL from your Composio auth config again, compare it with the one in Slack, and click Save URLs.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-slack",
+          "composio-callback",
+          "slack-oauth"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "slack-asks-for-approval",
+      "category": "internal-approval",
+      "summary": "Slack asks you to submit a request, or says that the app isn't in the Slack Marketplace.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "A workspace owner decides. We did not test an approval.",
+        "refs": [],
+        "unit": "business-days"
+      },
+      "resolvedBy": "admin",
+      "nextStep": "A request means that the workspace requires approval, so ask its owner. The Marketplace message appears for apps that Slack has not approved, such as Legacy. Switch to Standard, or ask the owner to allow the app.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-slack",
+          "slack-app-requests"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "old-scopes-remain",
+      "category": "technical-prerequisite",
+      "summary": "You removed a scope, but the connection still has it.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not test removing a scope from an existing connection.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Slack never takes a scope away from an existing token. Ask a workspace admin to remove the app from the workspace, which ends the old access. Then connect again with the shorter list.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-oauth",
+          "composio-slack"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "legacy-history-limit",
+      "category": "technical-prerequisite",
+      "summary": "Reading messages stops with ratelimited (HTTP 429), or returns only 15 messages.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not test reading messages.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "You are probably on Legacy. Wait for the number of seconds in Retry-After. Then create an auth config with Standard and connect again. If the error code is 7800, the limit comes from Composio and not from Slack.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-legacy-standard",
+          "slack-history",
+          "composio-rate-limits"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-channels"
+        ]
+      }
+    },
+    {
+      "id": "unlisted-history-limit",
+      "category": "external-approval",
+      "summary": "In customers' workspaces, your app reads only 15 messages or thread replies per request, once a minute.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "documented",
+        "basis": "The limit ends when Slack approves the app for its Marketplace. Slack gives no guaranteed maximum for that.",
+        "refs": [
+          "slack-review"
+        ],
+        "unit": "business-days"
+      },
+      "resolvedBy": "provider",
+      "nextStep": "This is Slack's limit for apps outside the Marketplace, for installations made after 29 May 2025. Wait for the number of seconds in Retry-After and fetch the next page with the cursor from the last response. The limit ends when Slack approves your app for the Marketplace.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "slack-history",
+          "slack-rate-limits",
+          "composio-legacy-standard"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": [
+          "read-channels"
+        ]
+      }
+    },
+    {
+      "id": "managed-trigger-silent",
+      "category": "technical-prerequisite",
+      "summary": "A trigger for new messages never fires. (A trigger tells your agent that something happened in Slack.)",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not test triggers.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Standard never receives the four new-message triggers. Composio lets you create them and does not warn you. Create an auth config with Legacy for them, or use your own app.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-legacy-standard",
+          "composio-managed-apps"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "own-trigger-silent",
+      "category": "technical-prerequisite",
+      "summary": "A trigger never fires. (A trigger tells your agent that something happened in Slack.)",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not test triggers.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Triggers on your own app need extra setup. Register a webhook endpoint with Composio, store your app's Signing Secret there, and then save the endpoint's URL in Slack under Event Subscriptions. Direct messages, private channels and reactions also need an app-level token with authorizations:read.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-webhooks"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "slack-create-app",
+      "title": "Creating an app from app settings",
+      "url": "https://docs.slack.dev/app-management/quickstart-app-settings",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-oauth",
+      "title": "Installing via OAuth",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-install-requirement",
+      "title": "Getting started with Bolt for Java (message about adding a scope before installing)",
+      "url": "https://docs.slack.dev/tools/java-slack-sdk/guides/getting-started-with-bolt/",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-distribution",
+      "title": "App lifecycle and distribution",
+      "url": "https://docs.slack.dev/app-management/distribution",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-app-approval",
+      "title": "Manage app approval for your workspace",
+      "url": "https://slack.com/help/articles/222386767-Manage-app-approval-for-your-workspace",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-app-requests",
+      "title": "Manage app requests for your workspace",
+      "url": "https://slack.com/help/articles/360024269514-Manage-app-requests-for-your-workspace",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-review",
+      "title": "Slack Marketplace review process",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-marketplace-rules",
+      "title": "Slack Marketplace guidelines and requirements",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-install-count",
+      "title": "Updated installation requirement for Marketplace apps, September 2026",
+      "url": "https://docs.slack.dev/changelog/2026/09/01/slack-marketplace-install-requirement",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-terms-change",
+      "title": "Rate limit and terms changes for non-Marketplace apps, May 2025",
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-channels-read",
+      "title": "channels:read scope",
+      "url": "https://docs.slack.dev/reference/scopes/channels.read",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-team-info",
+      "title": "team.info method",
+      "url": "https://docs.slack.dev/reference/methods/team.info",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-history",
+      "title": "conversations.history method",
+      "url": "https://docs.slack.dev/reference/methods/conversations.history",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-post-message",
+      "title": "chat.postMessage method",
+      "url": "https://docs.slack.dev/reference/methods/chat.postMessage",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-canvas-create",
+      "title": "canvases.create method",
+      "url": "https://docs.slack.dev/reference/methods/canvases.create",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-rate-limits",
+      "title": "Rate limits",
+      "url": "https://docs.slack.dev/apis/web-api/rate-limits",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-responses",
+      "title": "Using the Web API: evaluating responses",
+      "url": "https://docs.slack.dev/apis/web-api",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-api-terms",
+      "title": "Slack API Terms of Service, commercial distribution",
+      "url": "https://slack.com/terms-of-service/api",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-replies",
+      "title": "conversations.replies method",
+      "url": "https://docs.slack.dev/reference/methods/conversations.replies",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "slack-signing",
+      "title": "Verifying requests from Slack (signing secrets)",
+      "url": "https://docs.slack.dev/authentication/verifying-requests-from-slack",
+      "publisher": "provider",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-slack",
+      "title": "Composio Slack toolkit",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-slackbot",
+      "title": "Composio Slackbot toolkit",
+      "url": "https://docs.composio.dev/toolkits/slackbot",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-managed-apps",
+      "title": "Composio managed OAuth apps",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-legacy-standard",
+      "title": "How to choose between the Slack Legacy and Standard apps",
+      "url": "https://composio.dev/auth/slack_legacy_vs_standard",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-standard-migration",
+      "title": "Move Slack to the Standard managed app",
+      "url": "https://docs.composio.dev/docs/migration-guide/slack-legacy-to-standard",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-managed-vs-custom",
+      "title": "Managed vs custom auth",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-scopes",
+      "title": "Controlling scopes",
+      "url": "https://docs.composio.dev/docs/authentication/controlling-scopes",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-callback",
+      "title": "Programmatic auth configs (redirect URLs)",
+      "url": "https://docs.composio.dev/docs/authentication/programmatic-auth-configs",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-connection-status",
+      "title": "Manual auth management (Connect Links and status)",
+      "url": "https://docs.composio.dev/docs/authentication/manually-authenticating",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-session-account",
+      "title": "When a session can't find a connected account",
+      "url": "https://docs.composio.dev/docs/authentication/session-cant-find-account",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-webhooks",
+      "title": "Custom OAuth webhooks",
+      "url": "https://docs.composio.dev/docs/setting-up-triggers/custom-oauth-webhooks",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-quickstart",
+      "title": "Composio quickstart",
+      "url": "https://docs.composio.dev/docs/quickstart",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-executing",
+      "title": "Execute session tools",
+      "url": "https://docs.composio.dev/docs/sessions/executing-tools",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    },
+    {
+      "id": "composio-rate-limits",
+      "title": "Composio rate limits",
+      "url": "https://docs.composio.dev/reference/rate-limits",
+      "publisher": "composio",
+      "accessed": "2026-12-24"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "slack-own-app-run",
+      "date": "2026-12-24",
+      "summary": "We connected one workspace through our own Slack app with only channels:read, then ran one allowed and one refused tool.",
+      "agentDid": [
+        "Reused an existing Slack app that had no features yet",
+        "Added the redirect URL and clicked Save URLs",
+        "Added channels:read under User Token Scopes",
+        "Chose Slack and Your Own Credentials in Composio, reduced 47 scopes to one, and entered the client ID",
+        "Ran the two read-only tools"
+      ],
+      "humanDid": [
+        "Entered the client secret and created the auth config",
+        "Gave consent in Slack's window, which the agent could not see"
+      ],
+      "outcome": "The first connection stayed Initiated. The second became Active, about 6 minutes after the start. SLACK_LIST_ALL_CHANNELS returned channels. SLACK_FETCH_TEAM_INFO was refused as expected: HTTP 200 with missing_scope for team:read.",
+      "providerReviewAttempted": false
+    }
+  ],
+  "corrections": [
+    {
+      "before": "Composio preselects the Legacy app, as we saw in our run.",
+      "after": "It depends on when the project was created: Legacy before 1 December 2026, Standard after that.",
+      "refs": [
+        "slack-own-app-run",
+        "composio-legacy-standard"
+      ]
+    },
+    {
+      "before": "The limit of 15 messages applies to certain unlisted apps that are sold commercially.",
+      "after": "It applies when an app that is not approved for the Marketplace was installed outside its own organization after 29 May 2025. It covers only conversations.history and conversations.replies. Older installations keep the normal limit.",
+      "refs": [
+        "slack-history",
+        "slack-distribution",
+        "composio-legacy-standard"
+      ]
+    }
+  ],
+  "notVerified": [
+    "Creating a Slack app from scratch. We reused an existing app.",
+    "Composio's managed apps, Standard and Legacy. This route comes from documentation only.",
+    "Reading messages, sending messages and creating canvases.",
+    "Several scopes together in one connection.",
+    "Connecting and running tools from application code with a session.",
+    "The wording of Slack's consent screen and the app name it shows.",
+    "Approval by a workspace owner, and how long it takes.",
+    "Installing the app in another workspace, public distribution and the Marketplace review.",
+    "Triggers, and which credentials they need on your own app."
+  ],
+  "metadata": {
+    "origin": "curated",
+    "verification": "unverified",
+    "quality": "complete",
+    "warnings": [],
+    "lastResearched": "2026-12-24",
+    "lastVerified": null
+  }
+}

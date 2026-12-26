@@ -1,0 +1,2854 @@
+{
+  "app": {
+    "id": "gmail",
+    "name": "Gmail",
+    "provider": "Google",
+    "category": "Email",
+    "description": "Let your agent read mail, send messages and look up contacts as the person who connects.",
+    "logo": "/logos/gmail.svg",
+    "aliases": [
+      "Google Mail"
+    ],
+    "domains": [
+      "gmail.com",
+      "mail.google.com"
+    ],
+    "developerLinks": [
+      {
+        "label": "Google Auth Platform",
+        "url": "https://console.cloud.google.com/auth/overview"
+      },
+      {
+        "label": "Google's API Library",
+        "url": "https://console.cloud.google.com/apis/library"
+      },
+      {
+        "label": "Composio auth configs",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      }
+    ],
+    "oauth": {
+      "text": "Gmail supports OAuth 2.0 for apps that developers register in Google Cloud.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail",
+          "google-oauth"
+        ]
+      }
+    },
+    "alternatives": [
+      {
+        "text": "Google also offers a Personal mode for apps that only their creator uses. It avoids the warning and the 7-day limit, but you must choose it when you create the project and can't change it later. We have not tried it with Composio.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "google-audience"
+          ]
+        }
+      }
+    ]
+  },
+  "composio": {
+    "toolkit": {
+      "status": "available",
+      "slug": "GMAIL",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail"
+        ]
+      }
+    },
+    "managedOAuth": {
+      "status": "available",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-managed-apps",
+          "composio-gmail"
+        ]
+      }
+    },
+    "constraints": [
+      {
+        "text": "Use your own Google app if people must see your app's name on the consent page, if your agent should get less than full mailbox access, or if you need your own quota.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-gmail",
+            "composio-managed-vs-custom"
+          ]
+        },
+        "routes": [
+          "managed"
+        ]
+      },
+      {
+        "text": "Composio's app asks for full mailbox access by default, also for tasks that only read or only send. This is what it requests, not a list of what Google has approved. Ask Composio's support before you rely on it, or on a different list of scopes.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-gmail",
+            "composio-scopes"
+          ]
+        },
+        "routes": [
+          "managed"
+        ]
+      },
+      {
+        "text": "Google says that from 1 February 2027, external AI agents must use its Workspace MCP servers or its command-line tool to get Workspace data. External agents that call the Gmail API directly get only the standard quota. Agents for internal use are exempt.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "gmail-release-notes"
+          ]
+        }
+      },
+      {
+        "text": "It is open whether Composio's Gmail tools will meet Google's rule for external AI agents. We found no statement from Composio. Your own OAuth app does not settle it, because the rule is about how an agent reaches Gmail and not about whose credentials it uses. Ask Composio's support before you launch.",
+        "evidence": {
+          "label": "uncertain",
+          "refs": [
+            "gmail-release-notes",
+            "composio-gmail"
+          ]
+        }
+      },
+      {
+        "text": "One connection can cover every action that its route supports.",
+        "evidence": {
+          "label": "inferred",
+          "refs": [
+            "google-oauth",
+            "composio-scopes"
+          ],
+          "reasoning": "Google puts all scopes that a person grants on the same token, and one auth config can request several scopes. We did not test this combination."
+        }
+      }
+    ],
+    "ownAppReasons": [
+      "your own branding",
+      "less than full mailbox access",
+      "your own quota"
+    ],
+    "defaultScopes": {
+      "ids": [
+        "https://mail.google.com/",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile",
+        "https://www.googleapis.com/auth/contacts.readonly",
+        "https://www.googleapis.com/auth/contacts.other.readonly",
+        "https://www.googleapis.com/auth/user.emails.read"
+      ],
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail",
+          "composio-scopes"
+        ]
+      }
+    }
+  },
+  "capabilities": [
+    {
+      "id": "read-emails",
+      "label": "Read and search emails",
+      "description": "Finds messages and reads their content, for example to summarize unread mail.",
+      "scopes": [
+        {
+          "id": "https://www.googleapis.com/auth/gmail.readonly",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "GMAIL_FETCH_EMAILS",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-gmail",
+            "gmail-list"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "uncertain",
+          "cause": "permission",
+          "reason": {
+            "text": "Composio's app asks for full mailbox access, which includes reading. But Composio says that this list does not show what Google has approved for its app.",
+            "evidence": {
+              "label": "uncertain",
+              "refs": [
+                "composio-gmail",
+                "composio-scopes"
+              ]
+            }
+          },
+          "nextStep": "Connect a test account through Composio's app with its default scopes. If Google does not block it and then lists gmail.readonly or full mailbox access in your Google Account, you don't need your own app. For production, also ask Composio's support whether Google has approved this scope."
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Your app can ask for gmail.readonly. We connected with it and read the mailbox totals, but no message.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "gmail-scopes",
+                "gmail-list",
+                "gmail-own-app-run"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "gmail.readonly covers every message and the settings. You can't limit it to a label or a sender.",
+          "evidence": {
+            "label": "inferred",
+            "refs": [
+              "gmail-scopes"
+            ],
+            "reasoning": "Google describes one scope for viewing messages and settings, and lists no narrower one that includes message content."
+          }
+        }
+      ],
+      "icon": "mail"
+    },
+    {
+      "id": "send-emails",
+      "label": "Send emails",
+      "description": "Sends new messages from the account that connects, for example a follow-up.",
+      "scopes": [
+        {
+          "id": "https://www.googleapis.com/auth/gmail.send",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "GMAIL_SEND_EMAIL",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-gmail",
+            "gmail-send"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "uncertain",
+          "cause": "permission",
+          "reason": {
+            "text": "Composio's app asks for full mailbox access, which includes sending. But Composio says that this list does not show what Google has approved for its app.",
+            "evidence": {
+              "label": "uncertain",
+              "refs": [
+                "composio-gmail",
+                "composio-scopes"
+              ]
+            }
+          },
+          "nextStep": "Connect a test account through Composio's app with its default scopes. If Google does not block it and then lists gmail.send or full mailbox access in your Google Account, you don't need your own app. For production, also ask Composio's support whether Google has approved this scope."
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Your app can ask for gmail.send, which allows sending and nothing else.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "gmail-scopes",
+                "gmail-send"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "The tool sends at once, and there is no undo. Let a person confirm the recipients and the text first.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-gmail"
+            ]
+          }
+        }
+      ],
+      "icon": "send"
+    },
+    {
+      "id": "find-contacts",
+      "label": "Look up saved contacts",
+      "description": "Finds names and addresses that the person saved in Google Contacts.",
+      "scopes": [
+        {
+          "id": "https://www.googleapis.com/auth/contacts.readonly",
+          "identity": "user"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "GMAIL_GET_CONTACTS",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-gmail",
+            "people-connections"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "managed",
+          "status": "uncertain",
+          "cause": "permission",
+          "reason": {
+            "text": "Composio's app asks for contacts.readonly. But Composio says that this list does not show what Google has approved for its app.",
+            "evidence": {
+              "label": "uncertain",
+              "refs": [
+                "composio-gmail",
+                "composio-scopes"
+              ]
+            }
+          },
+          "nextStep": "Connect a test account through Composio's app with its default scopes. If Google does not block it and then lists contacts.readonly in your Google Account, you don't need your own app. For production, also ask Composio's support whether Google has approved this scope."
+        },
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Your app can ask for contacts.readonly. Contacts also need the People API in your project.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "people-connections",
+                "people-setup"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "Access to Gmail does not include contacts. With gmail.readonly alone, Google refused our contacts request with a 403 error.",
+          "evidence": {
+            "label": "tested",
+            "refs": [
+              "gmail-own-app-run",
+              "people-connections"
+            ]
+          }
+        }
+      ],
+      "icon": "contacts"
+    }
+  ],
+  "conflicts": [],
+  "limits": [
+    {
+      "label": "From 1 February 2027, Google limits how external AI agents reach Gmail",
+      "detail": {
+        "text": "Google wants them to use its Workspace MCP servers or its command-line tool. Agents for internal use are exempt. We don't know yet whether Composio's Gmail tools will meet this, and your own OAuth app alone does not settle it. Ask Composio's support before you launch.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "gmail-release-notes"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "Composio's app asks for full access to the mailbox",
+      "detail": {
+        "text": "It asks for this by default. Full access also allows changing and deleting mail. Your own app can ask for less.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-gmail",
+            "gmail-scopes"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "At most 100 new users until Google verifies your app",
+      "detail": {
+        "text": "The limit counts over the whole life of the project, and you can't reset it.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "google-audience",
+            "google-unverified"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "Only accounts in your Google Workspace can connect",
+      "detail": {
+        "text": "An Internal app refuses everyone outside your organization with an org_internal error.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "google-audience"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "Google shows an unverified app warning",
+      "detail": {
+        "text": "Google warns you before the consent page, because it has not verified your app. For your own use, you can click through it.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "google-unverified",
+            "google-exceptions"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "Reading access covers the whole mailbox",
+      "detail": {
+        "text": "gmail.readonly shows every message and the settings. You can't limit it to a label or a sender.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "gmail-scopes"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-emails"
+        ]
+      }
+    },
+    {
+      "label": "Sent mail can't be taken back",
+      "detail": {
+        "text": "The tool sends at once. Let a person confirm the recipients and the text first.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-gmail"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "send-emails"
+        ]
+      }
+    },
+    {
+      "label": "Contacts need the People API and their own scope",
+      "detail": {
+        "text": "Access to Gmail does not include contacts. In our run, Google refused the request without the extra scope.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "gmail-own-app-run",
+            "people-setup",
+            "people-connections"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "find-contacts"
+        ]
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "route": "managed",
+      "audience": "personal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. You connect through Composio's Google app and register nothing with Google.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-managed-apps",
+              "composio-gmail"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "ordinary-consent",
+        "activeWorkMinutes": {
+          "min": 5,
+          "max": 15,
+          "label": "estimated",
+          "basis": "Our estimate from the number of steps. We have not tried this route.",
+          "refs": [
+            "composio-gmail"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "It is your own Google account, so nobody else has to agree.",
+          "refs": [
+            "google-audience"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "You use an app that Composio has already registered.",
+          "refs": [
+            "composio-managed-apps"
+          ]
+        },
+        "primaryBlocker": null
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You use your own personal Gmail account.",
+        "You keep Composio's default scopes.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "managed",
+      "audience": "internal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. Everyone on your team can connect through Composio's Google app, also in production.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-managed-vs-custom",
+              "composio-gmail"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 5,
+          "max": 15,
+          "label": "estimated",
+          "basis": "Our estimate from the number of steps. We have not tried this route.",
+          "refs": [
+            "composio-gmail"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "There is no wait if your Google Workspace lets people use the app. Administrators can restrict access to Gmail, and then one of them decides. Nobody publishes how long that takes.",
+          "refs": [
+            "workspace-app-access"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "You use an app that Composio has already registered.",
+          "refs": [
+            "composio-managed-apps"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "label": "Your Google Workspace administrator may need to allow the app",
+          "summary": "Your Google Workspace may block apps that reach Gmail until an administrator trusts them.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "The administrator decides. We did not test an approval.",
+            "refs": [],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Ask an administrator whether access to Gmail is restricted. If it is, send them the client ID, the exact scopes and the purpose.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "workspace-app-access"
+            ]
+          }
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Your team uses one Google Workspace.",
+        "You keep Composio's default scopes.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "managed",
+      "audience": "external",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. Customers connect through Composio's Google app, also in production. Google's consent page shows Composio's app, not yours.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "composio-managed-vs-custom",
+              "composio-gmail"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "managed-consent",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 10,
+          "max": 30,
+          "label": "estimated",
+          "basis": "Our estimate from the number of steps, plus a message for customers. We have not tried this route.",
+          "refs": [
+            "composio-gmail"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Personal Gmail accounts need no approval. A company's Google Workspace administrator can block the app until they trust it, and nobody publishes how long that takes.",
+          "refs": [
+            "workspace-app-access"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "You use an app that Composio has already registered.",
+          "refs": [
+            "composio-managed-apps"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "label": "A customer's administrator may need to allow the app",
+          "summary": "A customer's Google Workspace may block the app until an administrator trusts it.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "The administrator decides. We did not test an approval.",
+            "refs": [],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Tell company customers before they connect that an administrator may have to allow the app. Personal Gmail accounts need no approval.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "workspace-app-access"
+            ]
+          }
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You keep Composio's default scopes.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "personal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. You can register an app in Google Cloud and add yourself as a test user. We connected one this way.",
+          "evidence": {
+            "label": "tested",
+            "refs": [
+              "gmail-own-app-run",
+              "google-audience"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "ordinary-consent",
+        "activeWorkMinutes": {
+          "min": 15,
+          "max": 40,
+          "label": "estimated",
+          "basis": "Our estimate. Our own run took about 17 minutes, including turning on two-step verification.",
+          "refs": [
+            "gmail-own-app-run"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "It is your own Google account, so nobody else has to agree.",
+          "refs": [
+            "google-audience"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Google does not verify an app for personal use or one that stays inside your organization.",
+          "refs": [
+            "google-exceptions",
+            "google-audience"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "technical-prerequisite",
+          "label": "A test connection ends after 7 days",
+          "summary": "While your app is in Testing, Google ends every connection after 7 days.",
+          "timeImpact": {
+            "min": 0,
+            "max": 5,
+            "label": "estimated",
+            "basis": "Our estimate for publishing the app or connecting again. We did not wait for the 7 days to pass.",
+            "refs": [
+              "google-audience"
+            ],
+            "unit": "working-minutes"
+          },
+          "resolvedBy": "you",
+          "nextStep": "Reconnect once a week, or publish the app for your own use. Google then shows a warning that you can click through, and the 7-day limit no longer applies.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "google-audience",
+              "google-exceptions"
+            ]
+          }
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You use your own personal Gmail account.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "internal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes, if your team uses Google Workspace. An Internal app works only for accounts in your organization, and Google does not verify it. Without Google Workspace, follow the steps for customers.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "google-audience",
+              "google-exceptions"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 20,
+          "max": 50,
+          "label": "estimated",
+          "basis": "Our estimate for your own app, plus time to send connection links. We did not time it.",
+          "refs": [
+            "gmail-own-app-run"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "There is no wait if your Google Workspace lets people use the app. Administrators can restrict access to Gmail, and then one of them decides. Nobody publishes how long that takes.",
+          "refs": [
+            "workspace-app-access"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Google does not verify an app for personal use or one that stays inside your organization.",
+          "refs": [
+            "google-exceptions",
+            "google-audience"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "label": "Your Google Workspace administrator may need to allow the app",
+          "summary": "Your Google Workspace may block apps that reach Gmail until an administrator trusts them.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "The administrator decides. We did not test an approval.",
+            "refs": [],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Ask an administrator whether access to Gmail is restricted. If it is, send them the client ID, the exact scopes and the purpose.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "workspace-app-access"
+            ]
+          }
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "Your team uses one Google Workspace, and the Google Cloud project belongs to it.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "external",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes, in two stages. Up to 100 test users can connect without verification. For everyone else, Google must verify your app.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "google-audience",
+              "google-exceptions"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "detailed-evidence-or-demo",
+        "activeWorkMinutes": {
+          "min": 180,
+          "max": 480,
+          "label": "estimated",
+          "basis": "Our estimate for the setup, a home page, a privacy policy, a demo video and the submission. We did not prepare a submission.",
+          "refs": [
+            "google-sensitive",
+            "google-prepare"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Personal Gmail accounts need no approval. A company's Google Workspace administrator can block the app until they trust it, and nobody publishes how long that takes.",
+          "refs": [
+            "workspace-app-access"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "documented",
+          "basis": "Google says that verification of sensitive scopes typically takes 10 business days, and that this is not guaranteed. Until then, people see a warning, and at most 100 new users can connect.",
+          "refs": [
+            "google-timelines",
+            "google-unverified"
+          ],
+          "typical": "Typically 10 business days"
+        },
+        "primaryBlocker": {
+          "category": "external-approval",
+          "label": "Google must verify your app before a public launch",
+          "summary": "Google must verify an app that asks for sensitive scopes before you offer it to the public.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "documented",
+            "basis": "Google publishes only a typical time.",
+            "refs": [
+              "google-timelines"
+            ],
+            "unit": "business-days"
+          },
+          "resolvedBy": "provider",
+          "nextStep": "Start with up to 100 test users. Prepare the home page, the privacy policy and the demo video at the same time.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "google-sensitive",
+              "google-timelines",
+              "google-unverified"
+            ]
+          }
+        }
+      },
+      "exceptions": [
+        {
+          "capabilities": [
+            "read-emails"
+          ],
+          "reason": {
+            "text": "Google classes gmail.readonly as a restricted scope. If your servers, or Composio's, store or send on Gmail data, Google can also require a security assessment every 12 months.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "gmail-scopes",
+                "google-restricted"
+              ]
+            }
+          },
+          "facts": {
+            "approval": "formal-assessment",
+            "activeWorkMinutes": {
+              "min": 480,
+              "max": null,
+              "label": "estimated",
+              "basis": "Our estimate: at least a full day for the submission and the preparation of a security assessment. We did not go through one, so we give no upper limit.",
+              "refs": [
+                "google-restricted"
+              ]
+            },
+            "externalWaitDays": {
+              "min": 0,
+              "max": null,
+              "label": "documented",
+              "basis": "Google says that verification of restricted scopes typically takes 6 weeks, and that this is not guaranteed. The security assessment can add time. Until then, people see a warning, and at most 100 new users can connect.",
+              "refs": [
+                "google-timelines",
+                "google-restricted"
+              ],
+              "typical": "Typically 6 weeks, plus any security assessment"
+            },
+            "primaryBlocker": {
+              "category": "external-approval",
+              "label": "Google verification, and possibly a yearly security assessment",
+              "summary": "Google must verify an app that reads Gmail, and it can require a security assessment every year.",
+              "timeImpact": {
+                "min": 0,
+                "max": null,
+                "label": "documented",
+                "basis": "Google publishes only a typical time for the verification, and none for the assessment.",
+                "refs": [
+                  "google-timelines",
+                  "google-restricted"
+                ],
+                "unit": "business-days"
+              },
+              "resolvedBy": "provider",
+              "nextStep": "Ask yourself first whether you need to read mail. If you only send, gmail.send avoids the restricted class. Otherwise, start with test users and ask Google whether the assessment applies to you.",
+              "evidence": {
+                "label": "documented",
+                "refs": [
+                  "google-restricted",
+                  "gmail-scopes"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You offer the app to more than 100 people, so Google's verification applies.",
+        "We plan contacts.readonly as a sensitive scope. Google says that some contacts scopes are, and its console shows the class when you add one.",
+        "Time for code in your own application is not included."
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A Google account. Google Cloud asked us to turn on two-step verification before we could continue.",
+        "evidence": {
+          "label": "tested",
+          "refs": [
+            "gmail-own-app-run"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Google account with two-step verification"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "The Google account whose mailbox your agent should use.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-gmail"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Google account to connect"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A Composio project, its API key, and Composio's SDK for Python or TypeScript in your application. The API key is under Settings in the Composio dashboard.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-quickstart"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Composio project and API key"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "If an agent should do the browser steps, a browser that it can control and where you are signed in to Gmail and Composio. You can also do every step yourself.",
+        "evidence": {
+          "label": "tested",
+          "refs": [
+            "gmail-own-app-run"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Browser your agent can control (optional)"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "If an agent should do the browser steps, a browser that it can control and where you are signed in to Composio. You can also do every step yourself.",
+        "evidence": {
+          "label": "inferred",
+          "refs": [
+            "gmail-own-app-run"
+          ],
+          "reasoning": "An agent completed the same kind of form in Composio's dashboard during our own-app run."
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Browser your agent can control (optional)"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A Google Cloud project that belongs to your Google Workspace organization. Without one, Google does not offer the Internal choice.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "google-audience",
+            "google-timelines"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "label": "Google Cloud project in your organization"
+    },
+    {
+      "neededFrom": "admin",
+      "requirement": {
+        "text": "The name of an administrator who can allow the app, if your Google Workspace restricts access to Gmail.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "workspace-app-access"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "label": "Name of your Google Workspace administrator"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A public home page and a privacy policy on a domain that you own and can verify in Google Search Console.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "google-sensitive",
+            "google-prepare"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Home page, privacy policy and a domain you own"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A video that shows how a person gives consent and what your app does with the data.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "google-sensitive"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Demo video of the consent and the feature"
+    }
+  ],
+  "steps": [
+    {
+      "id": "start-auth-config",
+      "phase": "setup",
+      "title": "Copy the redirect URL from Composio",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Composio dashboard, Auth Configs",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "Click Create, choose Gmail, and select OAuth 2.0 with Your Own Credentials. Copy the redirect URL that the form shows. Keep the form open.",
+      "expectedResult": "You have the redirect URL for this auth config.",
+      "check": "Use the URL from your own form. Ours ended in /api/v1/auth-apps/add.",
+      "ifItFails": "If you see no redirect URL, check that Your Own Credentials is selected and not Composio Managed.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail"
+        ]
+      }
+    },
+    {
+      "id": "enable-gmail-api",
+      "phase": "setup",
+      "title": "Create a project and enable the Gmail API",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Google Cloud console, API Library",
+        "url": "https://console.cloud.google.com/apis/library"
+      },
+      "action": "Create a Google Cloud project, or choose the one that should own the app. Search for Gmail API and click Enable.",
+      "expectedResult": "The Gmail API page shows Manage instead of Enable.",
+      "check": "Check the project name at the top of the page first. In our run, the console stayed on the previous project.",
+      "ifItFails": "If you can't enable an API, ask an administrator of the project for permission.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail"
+        ]
+      }
+    },
+    {
+      "id": "enable-people-api",
+      "phase": "setup",
+      "title": "Enable the People API for contacts",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Google Cloud console, API Library",
+        "url": "https://console.cloud.google.com/apis/library"
+      },
+      "action": "In the same project, search for People API and click Enable.",
+      "expectedResult": "The People API page shows Manage.",
+      "check": null,
+      "ifItFails": "If contacts fail later although the scope was granted, check that you enabled this API in the project that owns the client.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "find-contacts"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "people-setup"
+        ]
+      }
+    },
+    {
+      "id": "set-up-branding",
+      "phase": "setup",
+      "title": "Name your app and accept Google's policy",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The app's name and contact details. You accept the policy.",
+      "location": {
+        "label": "Google Auth Platform, Branding",
+        "url": "https://console.cloud.google.com/auth/branding"
+      },
+      "action": "Click Get started. Enter the app's name, a support email and a contact email. Read and accept Google's user data policy, and create the app.",
+      "expectedResult": "Google shows the overview of your app.",
+      "check": null,
+      "ifItFails": "If the page is empty, check that the right project is selected.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail"
+        ]
+      }
+    },
+    {
+      "id": "add-test-user",
+      "phase": "setup",
+      "title": "Choose External and add test users",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Google Auth Platform, Audience",
+        "url": "https://console.cloud.google.com/auth/audience"
+      },
+      "action": "Choose External and leave the status on Testing. Under Test users, add every account that will connect, and save.",
+      "expectedResult": "After you reload the page, the accounts are still listed.",
+      "check": "Reload to be sure. In our run, the first save looked fine, but the list was empty afterwards.",
+      "ifItFails": "If Google blocks an account, check that it is listed here with the exact same address.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "google-audience"
+        ]
+      }
+    },
+    {
+      "id": "choose-internal",
+      "phase": "setup",
+      "title": "Limit the app to your organization",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "A check that the project belongs to your organization.",
+      "location": {
+        "label": "Google Auth Platform, Audience",
+        "url": "https://console.cloud.google.com/auth/audience"
+      },
+      "action": "Choose Internal.",
+      "expectedResult": "The user type is Internal, and no test users are needed.",
+      "check": "Google offers Internal only if the project belongs to a Google Workspace organization. We saw the choice disabled for a personal account.",
+      "ifItFails": "If Internal is disabled, create the project inside your organization or ask an administrator to do it.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "google-audience",
+          "google-timelines",
+          "gmail-own-app-run"
+        ]
+      }
+    },
+    {
+      "id": "add-scopes",
+      "phase": "setup",
+      "title": "Add only the scopes you need",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Google Auth Platform, Data Access",
+        "url": "https://console.cloud.google.com/auth/scopes"
+      },
+      "action": "Click Add or remove scopes and add the full address of each scope. Read emails needs https://www.googleapis.com/auth/gmail.readonly, send emails needs https://www.googleapis.com/auth/gmail.send, and contacts need https://www.googleapis.com/auth/contacts.readonly. Click Update, and then Save.",
+      "expectedResult": "The page lists exactly your scopes. Google also shows whether each one is sensitive or restricted.",
+      "check": "Update closes the panel, but only Save keeps the change.",
+      "ifItFails": "If a scope is missing from the list, paste its full address under Manually add scopes.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail",
+          "gmail-scopes"
+        ]
+      }
+    },
+    {
+      "id": "create-client",
+      "phase": "setup",
+      "title": "Create the OAuth client",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Google Auth Platform, Clients",
+        "url": "https://console.cloud.google.com/auth/clients"
+      },
+      "action": "Click Create client and choose Web application. Paste Composio's redirect URL under Authorized redirect URIs, not under JavaScript origins. Click Create.",
+      "expectedResult": "Google shows the client ID and the client secret.",
+      "check": "Google also offers Use this client for an AI-powered agent. It is required for Google's own MCP servers, and you can't add it to an old client. We left it off for this route.",
+      "ifItFails": "If you later see redirect_uri_mismatch, compare this address with Composio's form, character by character.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail",
+          "gmail-release-notes"
+        ]
+      }
+    },
+    {
+      "id": "set-scopes",
+      "phase": "setup",
+      "title": "Choose the same scopes in Composio",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "The open auth config form in Composio",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "Remove every preselected scope that you don't need, above all full mailbox access. Then add the same full addresses as in Google.",
+      "expectedResult": "Both lists are identical.",
+      "check": "In our run, the form started with 11 scopes that we did not need.",
+      "ifItFails": "If Google shows an unverified app or blocks the request later, compare both lists again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail",
+          "google-unverified"
+        ]
+      }
+    },
+    {
+      "id": "enter-credentials",
+      "phase": "setup",
+      "title": "Enter the client ID and secret yourself",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The client ID, which is not secret, and every other field of the form.",
+      "location": {
+        "label": "Google Auth Platform, Clients",
+        "url": "https://console.cloud.google.com/auth/clients"
+      },
+      "action": "Copy the client ID and the client secret from Google into Composio's form, and click Create Auth Config. Move the secret yourself, and never paste it into a chat with an agent.",
+      "expectedResult": "The new auth config is listed, with no connected accounts yet.",
+      "check": "Copy the secret before you close Google's window.",
+      "ifItFails": "If connecting fails with invalid_client, copy both values again from the same client.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail"
+        ]
+      }
+    },
+    {
+      "id": "create-managed-config",
+      "phase": "setup",
+      "title": "Create an auth config with Composio's app",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Composio dashboard, Auth Configs",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "Click Create, choose Gmail and keep Composio Managed. Leave the default scopes as they are, and click Create Auth Config.",
+      "expectedResult": "The new auth config is listed, with no connected accounts yet.",
+      "check": "The defaults include full access to the mailbox. Ask Composio's support before you use a different list.",
+      "ifItFails": "If you need less access, use your own app instead.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail",
+          "composio-scopes"
+        ]
+      }
+    },
+    {
+      "id": "use-auth-config",
+      "phase": "setup",
+      "title": "Use this auth config in your code",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your application's code. Composio's page has complete examples",
+        "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app"
+      },
+      "action": "Copy the auth config ID, which starts with ac_. An auth config that you made in the dashboard also needs one setting: update it in code with is_enabled_for_tool_router set to true (isEnabledForToolRouter in TypeScript). Then create a session with your own ID for the user, and pass the auth config ID under gmail in auth_configs (Python) or authConfigs (TypeScript).",
+      "expectedResult": "You have a session. It is Composio's link between one user, their connected accounts and the tools.",
+      "check": "If you leave out the auth config ID, the session uses Composio's default Gmail app instead of the one you set up.",
+      "ifItFails": "If creating the session fails, check that the API key belongs to the project that holds the auth config.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-managed-vs-custom",
+          "composio-session-account"
+        ]
+      }
+    },
+    {
+      "id": "connect-account",
+      "phase": "approval",
+      "title": "Connect your own account",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The code that asks for the link. You review the permissions and give consent.",
+      "location": {
+        "label": "Your code, in the session you created",
+        "url": "https://docs.composio.dev/docs/authentication/manually-authenticating"
+      },
+      "action": "Call session.authorize(\"gmail\") and open the link that it returns. Sign in with the account that you want to connect. Google warns that it has not verified the app. Check that the page names your app, and check the permissions. Then approve.",
+      "expectedResult": "The connected account changes to Active.",
+      "check": "Active only proves the consent. It does not prove that every action works.",
+      "ifItFails": "If Google blocks you, check the test users, the scopes and whether you signed in with the right account. If the account stays Initiated, the window was closed too early.",
+      "approval": {
+        "kind": "workspace-consent",
+        "reviewer": "you, as the person who connects",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail",
+          "composio-connection-status"
+        ]
+      }
+    },
+    {
+      "id": "connect-managed-account",
+      "phase": "approval",
+      "title": "Connect your own account",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The code that asks for the link. You review the permissions and give consent.",
+      "location": {
+        "label": "Your code, in the session you created",
+        "url": "https://docs.composio.dev/docs/authentication/manually-authenticating"
+      },
+      "action": "Call session.authorize(\"gmail\") and open the link that it returns. Sign in with the account that you want to connect. The page names Composio's app. Check the permissions. Then approve.",
+      "expectedResult": "The connected account changes to Active.",
+      "check": "Active only proves the consent. It does not prove that every action works.",
+      "ifItFails": "If Google blocks the app with its default scopes, this route does not work for you now. Ask Composio's support, or use your own app. If you added scopes, remove them and try again. If your account belongs to a company, its administrator may block the app.",
+      "approval": {
+        "kind": "workspace-consent",
+        "reviewer": "you, as the person who connects",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail",
+          "composio-scopes",
+          "composio-connection-status"
+        ]
+      }
+    },
+    {
+      "id": "publish-for-yourself",
+      "phase": "approval",
+      "title": "Publish the app for your own use",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": null,
+      "location": {
+        "label": "Google Auth Platform, Audience",
+        "url": "https://console.cloud.google.com/auth/audience"
+      },
+      "action": "Click Publish app. You don't need to submit it for verification, because only you use it. Then connect your account once more.",
+      "expectedResult": "The status is In production, and the connection no longer ends after 7 days.",
+      "check": "Google still shows the unverified app warning when you connect.",
+      "ifItFails": "If you want to avoid the warning too, look at Google's Personal mode. You must choose it when you create the project, and we have not tried it.",
+      "approval": {
+        "kind": "distribution",
+        "reviewer": "you",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "google-audience",
+          "google-exceptions"
+        ]
+      },
+      "onlyIf": "you don't want to reconnect every 7 days"
+    },
+    {
+      "id": "allow-managed-app",
+      "phase": "approval",
+      "title": "Ask your administrator to allow Composio's app",
+      "owner": "admin",
+      "performer": "admin",
+      "agentPrepares": "A short message to the administrator: what your agent does, and why it needs access to Gmail.",
+      "location": {
+        "label": "Google Admin console, API controls",
+        "url": "https://support.google.com/a/answer/7281227?hl=en"
+      },
+      "action": "An administrator opens Security, Access and data control, API controls. They find the app and set its access to Trusted.",
+      "expectedResult": "People on your team can connect without a blocked message.",
+      "check": "If they only want to allow some services, they can choose Specific Google data.",
+      "ifItFails": "If they refuse, ask which scope caused concern. Your own app can ask for less.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "your Google Workspace administrator",
+        "materials": [
+          "The app's name and client ID",
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": "Test with a personal Gmail account."
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "workspace-app-access"
+        ]
+      },
+      "onlyIf": "your Google Workspace restricts access to Gmail"
+    },
+    {
+      "id": "allow-own-app",
+      "phase": "approval",
+      "title": "Ask your administrator to allow your app",
+      "owner": "admin",
+      "performer": "admin",
+      "agentPrepares": "A short message to the administrator: what the app does, and why it needs each scope.",
+      "location": {
+        "label": "Google Admin console, API controls",
+        "url": "https://support.google.com/a/answer/7281227?hl=en"
+      },
+      "action": "An administrator opens Security, Access and data control, API controls. They check Trust internal apps, or find your app and set its access to Trusted.",
+      "expectedResult": "People on your team can connect without a blocked message.",
+      "check": null,
+      "ifItFails": "If they refuse, ask which scope caused concern.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "your Google Workspace administrator",
+        "materials": [
+          "The app's name and client ID",
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "workspace-app-access",
+          "google-audience"
+        ]
+      },
+      "onlyIf": "your Google Workspace restricts access to Gmail"
+    },
+    {
+      "id": "publish-app",
+      "phase": "approval",
+      "title": "Verify your brand and publish the app",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Drafts of the home page text and the privacy policy.",
+      "location": {
+        "label": "Google Auth Platform, Branding",
+        "url": "https://console.cloud.google.com/auth/branding"
+      },
+      "action": "Add your home page, privacy policy and logo, and verify your domain in Google Search Console. Click Verify Branding. Then click Publish app under Audience.",
+      "expectedResult": "The status is In production.",
+      "check": "Publishing does not verify the app. Google recommends a separate project for production.",
+      "ifItFails": "If the brand check fails, compare the name, the links and the domain with your home page.",
+      "approval": {
+        "kind": "distribution",
+        "reviewer": "you",
+        "materials": [
+          "Home page",
+          "Privacy policy",
+          "A domain that you own"
+        ],
+        "meanwhile": "Let up to 100 test users try the app."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "google-prepare",
+          "google-sensitive",
+          "google-audience"
+        ]
+      }
+    },
+    {
+      "id": "submit-verification",
+      "phase": "approval",
+      "title": "Submit your app for Google's verification",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The reason for each scope and a script for the video.",
+      "location": {
+        "label": "Google Auth Platform, Verification Center",
+        "url": "https://console.cloud.google.com/auth/verification"
+      },
+      "action": "List every scope, explain why you need it, and link the demo video. Then submit the app and answer Google's questions by email.",
+      "expectedResult": "The Verification Center shows your scopes as approved.",
+      "check": "Google quotes typical times only: 10 business days for sensitive scopes, and 6 weeks for restricted ones.",
+      "ifItFails": "If Google asks for a narrower scope, change it in Google and in Composio, and submit again.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "Google",
+        "materials": [
+          "Reason for each scope",
+          "Demo video of the consent and the feature",
+          "Home page and privacy policy"
+        ],
+        "meanwhile": "Up to 100 new users can connect. They see a warning."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "google-sensitive",
+          "google-timelines"
+        ]
+      }
+    },
+    {
+      "id": "security-assessment",
+      "phase": "approval",
+      "title": "Complete the security assessment",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "A description of where Gmail data flows and how long you keep it.",
+      "location": {
+        "label": "Google's rules for restricted scopes",
+        "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"
+      },
+      "action": "Wait until Google tells you that you need an assessment. Then choose an assessor that Google approved, and give them the evidence they ask for.",
+      "expectedResult": "You have a letter of assessment, and Google confirms your restricted scope.",
+      "check": "It must be repeated at least every 12 months.",
+      "ifItFails": "If you can do without reading mail, remove gmail.readonly. The assessment covers restricted scopes only.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "an assessor approved by Google",
+        "materials": [
+          "Data flow",
+          "Security evidence"
+        ],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": [
+          "read-emails"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "google-restricted"
+        ]
+      },
+      "onlyIf": "Gmail data is stored on, or passes through, a server"
+    },
+    {
+      "id": "allow-customer",
+      "phase": "approval",
+      "title": "Get approval from company customers",
+      "owner": "admin",
+      "performer": "admin",
+      "agentPrepares": "A message for customers: what your product does with Gmail, and why it needs each scope.",
+      "location": {
+        "label": "The customer's Google Admin console, API controls",
+        "url": "https://support.google.com/a/answer/7281227?hl=en"
+      },
+      "action": "Ask company customers whether their Google Workspace restricts access to Gmail. If it does, their administrator sets your app to Trusted.",
+      "expectedResult": "People at that customer can connect without a blocked message.",
+      "check": "Personal Gmail accounts need no approval.",
+      "ifItFails": "If the administrator refuses, ask which scope caused concern.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "each customer's Google Workspace administrator",
+        "materials": [
+          "The app's name and client ID",
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": "Connect customers with personal Gmail accounts."
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "workspace-app-access"
+        ]
+      },
+      "onlyIf": "a customer's Google Workspace blocks the app"
+    },
+    {
+      "id": "connect-users",
+      "phase": "approval",
+      "title": "Let your users connect their own accounts",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The code that creates a session for each user and calls session.authorize(\"gmail\").",
+      "location": {
+        "label": "Your application",
+        "url": "https://docs.composio.dev/docs/authentication/manually-authenticating"
+      },
+      "action": "Create a session for each user with that user's own ID, and send them the link from session.authorize(\"gmail\"). They choose their Google account, review the permissions and approve.",
+      "expectedResult": "Each person has their own Active connected account in Composio.",
+      "check": "Each connection acts as the person who made it. Never share one connection between people.",
+      "ifItFails": "If a connection stays Initiated, that person did not finish. Send them a new link.",
+      "approval": {
+        "kind": "workspace-consent",
+        "reviewer": "each person who connects",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-connection-status",
+          "composio-session-account"
+        ]
+      }
+    },
+    {
+      "id": "check-identity",
+      "phase": "validation",
+      "title": "Check which mailbox is connected",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Call session.execute(\"GMAIL_GET_PROFILE\", ...) without any arguments. It only reads totals, not messages.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and data shows the mailbox that you meant to connect.",
+      "check": "This proves access to the mailbox, but not to contacts.",
+      "ifItFails": "If the session finds no account, check that it uses the same user ID and auth config as the connection.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-emails"
+        ]
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "composio-gmail",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "check-granted",
+      "phase": "validation",
+      "title": "Compare what Google really granted",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your Google Account, Third-party apps and services",
+        "url": "https://myaccount.google.com/connections"
+      },
+      "action": "Open the app in the list and look at the access it has. Compare it with the scopes that you chose.",
+      "expectedResult": "Google lists the access you approved, and nothing else.",
+      "check": "People can remove this access at any time on the same page. The connection then stops working.",
+      "ifItFails": "If Google lists more than you expect, remove the connection there. Correct the scopes in the auth config, and connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "google-connections"
+        ]
+      }
+    },
+    {
+      "id": "check-granted-managed",
+      "phase": "validation",
+      "title": "Compare what Google really granted",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your Google Account, Third-party apps and services",
+        "url": "https://myaccount.google.com/connections"
+      },
+      "action": "Open the app in the list and look at the access it has. Full access to Gmail covers reading and sending. Contacts are listed separately.",
+      "expectedResult": "Google lists the access that your selected actions need.",
+      "check": "People can remove this access at any time on the same page. The connection then stops working.",
+      "ifItFails": "If Google lists more than you expect, remove the connection there. Correct the scopes in the auth config, and connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "google-connections"
+        ]
+      }
+    },
+    {
+      "id": "test-read",
+      "phase": "validation",
+      "title": "Read one test message",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Send yourself a message with a unique subject. Then call session.execute(\"GMAIL_FETCH_EMAILS\", ...) with the arguments query, set to that subject, and max_results set to 1.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and data holds your test message.",
+      "check": "An empty list proves nothing. That is why you search for a message that you know exists.",
+      "ifItFails": "If Google refuses the call, check that the connection has gmail.readonly or full mailbox access.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-emails"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail",
+          "gmail-list",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-send",
+      "phase": "validation",
+      "title": "Send one message to yourself",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Call session.execute(\"GMAIL_SEND_EMAIL\", ...) once, with your own address as recipient_email, a subject and a body.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and the message arrives in your inbox.",
+      "check": "If you are unsure whether it worked, look in the Sent folder before you repeat the call.",
+      "ifItFails": "If it fails because the sender is unknown, add from_email. With gmail.send alone, the tool may not be able to look up your address.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "send-emails"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail",
+          "gmail-send",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-contacts",
+      "phase": "validation",
+      "title": "Look up one contact you know",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Save a test contact in Google Contacts first. Then call session.execute(\"GMAIL_GET_CONTACTS\", ...) with include_other_contacts set to false and person_fields set to names.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and data includes your test contact.",
+      "check": "Without contacts.readonly, Google answers with a 403 error. We saw that in our run.",
+      "ifItFails": "If you see a 403 error, add contacts.readonly in both places, enable the People API, and connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "find-contacts"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail",
+          "people-connections",
+          "composio-executing",
+          "gmail-own-app-run"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "id": "callback-domain",
+      "category": "technical-prerequisite",
+      "summary": "Google asks you to prove that you own every authorized domain, but the redirect URL belongs to Composio.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not submit an app for verification.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Ask Composio's support how other customers pass this check, before you submit. When we added the redirect URL, Composio's domain appeared among our authorized domains. We found no instructions for this case.",
+      "evidence": {
+        "label": "uncertain",
+        "refs": [
+          "google-sensitive",
+          "composio-white-label",
+          "gmail-own-app-run"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "app-blocked",
+      "category": "technical-prerequisite",
+      "summary": "Google says that the app is blocked.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Remove scopes that you added to Composio's defaults, and connect again. If the account belongs to a company, ask its administrator whether the app is allowed.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-scopes",
+          "workspace-app-access"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "not-a-test-user",
+      "category": "technical-prerequisite",
+      "summary": "Google refuses an account while your app is in Testing.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "It took us a few minutes to notice. We did not measure it.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Open Audience, reload the page and check that the account is listed. In our run, the first save was lost.",
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "google-audience"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "connection-expired",
+      "category": "technical-prerequisite",
+      "summary": "A connection stops working after a week.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not keep a connection long enough to see this.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Google ends connections of apps in Testing after 7 days. Connect again, or publish the app. A changed Google password also ends a connection that has Gmail access.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "google-audience",
+          "google-oauth"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "contacts-refused",
+      "category": "technical-prerequisite",
+      "summary": "Reading mail works, but contacts fail with a 403 error.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We saw the error, but did not add the contacts scope.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Add contacts.readonly in Google and in Composio, enable the People API, and connect again.",
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "gmail-own-app-run",
+          "people-setup",
+          "people-connections"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "find-contacts"
+        ]
+      }
+    },
+    {
+      "id": "api-not-enabled",
+      "category": "technical-prerequisite",
+      "summary": "A call fails because the Gmail API has not been used in your project.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Enable the Gmail API in the project that owns the OAuth client. Wait a few minutes and try again.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "redirect-mismatch",
+      "category": "technical-prerequisite",
+      "summary": "Google reports redirect_uri_mismatch.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Copy the redirect URL from your Composio auth config again, and compare it with Authorized redirect URIs in your client. They must match exactly.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-gmail"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "account-not-found",
+      "category": "technical-prerequisite",
+      "summary": "The account is Active, but your session can't find it.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Check that the session uses the same user ID and the same auth config as the account, and that is_enabled_for_tool_router is on. You can't change the user ID of an existing account, so connect again under the right one.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-session-account"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "google-audience",
+      "title": "Manage app audience",
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "google-exceptions",
+      "title": "When verification is not needed",
+      "url": "https://support.google.com/cloud/answer/13464323?hl=en",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "google-unverified",
+      "title": "Unverified apps",
+      "url": "https://support.google.com/cloud/answer/7454865?hl=en",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "google-prepare",
+      "title": "Submitting your app for verification",
+      "url": "https://support.google.com/cloud/answer/13461325?hl=en",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "google-timelines",
+      "title": "Verification FAQ and expected times",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "google-sensitive",
+      "title": "Sensitive scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "google-restricted",
+      "title": "Restricted scope verification",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "google-oauth",
+      "title": "Using OAuth 2.0 to access Google APIs",
+      "url": "https://developers.google.com/identity/protocols/oauth2",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "gmail-scopes",
+      "title": "Choose Gmail API scopes",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "gmail-list",
+      "title": "Gmail API: users.messages.list",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "gmail-send",
+      "title": "Gmail API: users.messages.send",
+      "url": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "gmail-release-notes",
+      "title": "Gmail API release notes",
+      "url": "https://developers.google.com/workspace/gmail/release-notes",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "people-connections",
+      "title": "People API: people.connections.list",
+      "url": "https://developers.google.com/people/api/rest/v1/people.connections/list",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "people-setup",
+      "title": "People API: get started",
+      "url": "https://developers.google.com/people/v1/getting-started",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "workspace-app-access",
+      "title": "Control which apps access Google Workspace data",
+      "url": "https://support.google.com/a/answer/7281227?hl=en",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "google-connections",
+      "title": "Manage third-party connections to your Google Account",
+      "url": "https://support.google.com/accounts/answer/13533235?hl=en",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-gmail",
+      "title": "Composio Gmail toolkit",
+      "url": "https://docs.composio.dev/toolkits/gmail",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-white-label",
+      "title": "White-labeling authentication",
+      "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-managed-apps",
+      "title": "Composio managed OAuth apps",
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-managed-vs-custom",
+      "title": "Managed vs custom auth",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-scopes",
+      "title": "Controlling scopes",
+      "url": "https://docs.composio.dev/docs/authentication/controlling-scopes",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-connection-status",
+      "title": "Manual auth management (Connect Links and status)",
+      "url": "https://docs.composio.dev/docs/authentication/manually-authenticating",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-session-account",
+      "title": "When a session can't find a connected account",
+      "url": "https://docs.composio.dev/docs/authentication/session-cant-find-account",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-quickstart",
+      "title": "Composio quickstart",
+      "url": "https://docs.composio.dev/docs/quickstart",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-executing",
+      "title": "Execute session tools",
+      "url": "https://docs.composio.dev/docs/sessions/executing-tools",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "gmail-own-app-run",
+      "date": "2026-12-24",
+      "summary": "We connected one personal account through our own Google app with only gmail.readonly, then ran one allowed and one refused tool.",
+      "agentDid": [
+        "Created the project, enabled the Gmail API and filled in the app's details",
+        "Added one test user, the scope and the web client",
+        "Removed 11 preselected scopes in Composio",
+        "Ran the two tools, without opening a message"
+      ],
+      "humanDid": [
+        "Turned on two-step verification and accepted Google's policy",
+        "Entered the client secret and created the auth config",
+        "Signed in and gave consent in Google's window, which the agent could not see"
+      ],
+      "outcome": "The account became Active after about 17 minutes. GMAIL_GET_PROFILE returned the mailbox totals. GMAIL_GET_CONTACTS was refused as expected, with a 403 error for a missing scope.",
+      "providerReviewAttempted": false
+    }
+  ],
+  "corrections": [
+    {
+      "before": "A test user is saved after one click on Save.",
+      "after": "In our run, the list was empty after a reload. Always reload the page and check.",
+      "refs": [
+        "gmail-own-app-run"
+      ]
+    },
+    {
+      "before": "Access to Gmail also covers contacts, because Composio puts both in one toolkit.",
+      "after": "Google treats contacts separately. They need contacts.readonly and the People API.",
+      "refs": [
+        "gmail-own-app-run",
+        "people-connections"
+      ]
+    },
+    {
+      "before": "Composio's default scopes show what Google approved for its app.",
+      "after": "Composio says that they don't. Ask its support before you rely on a different list.",
+      "refs": [
+        "composio-scopes"
+      ]
+    }
+  ],
+  "notVerified": [
+    "Composio's managed Gmail app. This route comes from documentation only.",
+    "Which scopes Google has approved for Composio's managed app.",
+    "Reading a message, sending one, and a successful contacts request.",
+    "Whether the connection really ended after 7 days, and publishing the app for personal use.",
+    "An Internal app, Google's Personal mode, and approval by a Google Workspace administrator.",
+    "Google's verification, the security assessment and its cost.",
+    "How Google treats Composio's redirect domain when it verifies your app.",
+    "Whether Composio's Gmail tools meet Google's rule for AI agents from 1 February 2027.",
+    "Connecting and running tools from application code with a session."
+  ],
+  "metadata": {
+    "origin": "curated",
+    "verification": "unverified",
+    "quality": "complete",
+    "warnings": [],
+    "lastResearched": "2026-12-25",
+    "lastVerified": null
+  }
+}

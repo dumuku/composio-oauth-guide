@@ -1,0 +1,2043 @@
+{
+  "app": {
+    "id": "shopify",
+    "name": "Shopify",
+    "category": "E-commerce",
+    "description": "Let your agent look up and edit products, and read recent orders.",
+    "logo": "/logos/shopify.svg",
+    "aliases": [],
+    "domains": [
+      "shopify.com",
+      "myshopify.com",
+      "shopify.dev",
+      "admin.shopify.com",
+      "dev.shopify.com"
+    ],
+    "developerLinks": [
+      {
+        "label": "Shopify Dev Dashboard",
+        "url": "https://dev.shopify.com/dashboard"
+      },
+      {
+        "label": "Shopify documentation for apps",
+        "url": "https://shopify.dev/docs/apps"
+      },
+      {
+        "label": "Composio auth configs",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      }
+    ],
+    "oauth": {
+      "text": "Shopify supports OAuth 2.0 for apps that developers create in its Dev Dashboard.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-dashboard",
+          "composio-shopify"
+        ]
+      }
+    },
+    "alternatives": [
+      {
+        "text": "If your app only serves stores in your own organization, Shopify can also issue tokens directly with the client ID and secret, without a consent page. Composio lists a server-to-server method for Shopify, which we have not tried.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-dashboard",
+            "composio-shopify"
+          ]
+        }
+      }
+    ]
+  },
+  "composio": {
+    "toolkit": {
+      "status": "available",
+      "slug": "SHOPIFY",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-shopify"
+        ]
+      }
+    },
+    "managedOAuth": {
+      "status": "unavailable",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-shopify"
+        ]
+      }
+    },
+    "constraints": [
+      {
+        "text": "Composio has no managed app for Shopify, so you always need your own. Its help page mentions a default app that may be under review or expired. The form offered us none.",
+        "evidence": {
+          "label": "tested",
+          "refs": [
+            "shopify-own-app-run",
+            "composio-shopify"
+          ]
+        }
+      },
+      {
+        "text": "Apps created since 1 December 2026 get access tokens that end after one hour and must be renewed. Composio stores and refreshes credentials. Our connection still worked after 80 minutes, but we could not see how it was renewed.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-tokens",
+            "shopify-token-change",
+            "composio-managed-vs-custom",
+            "shopify-own-app-run"
+          ]
+        }
+      },
+      {
+        "text": "One connection can cover all three actions, but each connection belongs to one store.",
+        "evidence": {
+          "label": "inferred",
+          "refs": [
+            "shopify-dashboard",
+            "shopify-distribution"
+          ],
+          "reasoning": "Shopify grants all scopes of the app together when it is installed, and it is installed store by store. We did not test this combination."
+        }
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "read-products",
+      "label": "Read products",
+      "description": "Looks up products, prices and stock status, for example to answer a customer.",
+      "scopes": [
+        {
+          "id": "read_products",
+          "identity": "app"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "SHOPIFY_GRAPH_QL_PRODUCTS",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-shopify",
+            "shopify-scopes"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Your app can ask for read_products. With it, we counted the products of an empty store, but did not read one.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "shopify-scopes",
+                "composio-shopify",
+                "shopify-own-app-run"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [],
+      "icon": "product"
+    },
+    {
+      "id": "edit-products",
+      "label": "Edit products",
+      "description": "Creates and changes products, for example to improve descriptions.",
+      "scopes": [
+        {
+          "id": "write_products",
+          "identity": "app"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "SHOPIFY_GRAPH_QL_PRODUCTS",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-shopify",
+            "shopify-scopes"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Your app can ask for write_products, which also includes reading.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "shopify-scopes",
+                "composio-shopify"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "Changes appear in the store at once, and write_products also allows deleting products. Test in a development store, or with a product in draft.",
+          "evidence": {
+            "label": "inferred",
+            "refs": [
+              "composio-shopify",
+              "shopify-scopes"
+            ],
+            "reasoning": "The tool offers create, update and delete operations, and the same scope covers all of them."
+          }
+        }
+      ],
+      "icon": "edit"
+    },
+    {
+      "id": "read-orders",
+      "label": "Read orders",
+      "description": "Looks up recent orders and their status, for example to tell a customer where a parcel is.",
+      "scopes": [
+        {
+          "id": "read_orders",
+          "identity": "app"
+        }
+      ],
+      "action": {
+        "kind": "native",
+        "tool": "SHOPIFY_GRAPH_QL_ORDERS",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-shopify",
+            "shopify-scopes"
+          ]
+        }
+      },
+      "coverage": [
+        {
+          "route": "own-app",
+          "status": "covered",
+          "cause": null,
+          "reason": {
+            "text": "Your app can ask for read_orders, once it has access to protected customer data.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "shopify-scopes",
+                "shopify-customer-data",
+                "composio-shopify"
+              ]
+            }
+          },
+          "nextStep": null
+        }
+      ],
+      "prerequisites": [
+        {
+          "text": "Shopify counts orders as protected customer data. In custom apps created since 10 December 2026, you must switch this access on yourself, and Shopify grants it at once. Public apps also need a review.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "shopify-customer-data",
+              "shopify-customer-data-change"
+            ]
+          }
+        },
+        {
+          "text": "read_orders covers only orders of the last 60 days. Older orders need read_all_orders too, which has its own approval requirements.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "shopify-scopes"
+            ]
+          }
+        },
+        {
+          "text": "One of Composio's older tools turns a refused request into the number zero. In our run it reported success and 0 abandoned checkouts, while Shopify's log showed a 403 error for missing read_orders. Check Shopify's log before you trust a zero.",
+          "evidence": {
+            "label": "tested",
+            "refs": [
+              "shopify-own-app-run",
+              "composio-shopify"
+            ]
+          }
+        }
+      ],
+      "icon": "order"
+    }
+  ],
+  "conflicts": [],
+  "limits": [
+    {
+      "label": "You choose once between one merchant and many",
+      "detail": {
+        "text": "Custom distribution covers one merchant, or stores of one Plus organization. Public distribution covers everyone, but needs a review. You can't change the choice later.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-choose-distribution",
+            "shopify-distribution"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "Orders count as protected customer data",
+      "detail": {
+        "text": "Shopify counts orders as protected customer data. In custom apps created since 10 December 2026, you must switch this access on yourself, and Shopify grants it at once. Public apps also need a review.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-customer-data",
+            "shopify-customer-data-change"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-orders"
+        ]
+      }
+    },
+    {
+      "label": "Shopify only accepts calls from addresses you list",
+      "detail": {
+        "text": "Apps installed outside your own organization need an enforced list of allowed IP addresses. Composio publishes the addresses of each region, and you must add all of them.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-ip-allowlist",
+            "shopify-ip-change",
+            "composio-outbound-ips"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "label": "A count of zero can hide a refused request",
+      "detail": {
+        "text": "One of Composio's older tools turns a refused request into the number zero. In our run it reported success and 0 abandoned checkouts, while Shopify's log showed a 403 error for missing read_orders. Check Shopify's log before you trust a zero.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-shopify",
+            "shopify-own-app-run"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-orders"
+        ]
+      }
+    },
+    {
+      "label": "Editing access also allows deleting products",
+      "detail": {
+        "text": "write_products covers creating, changing and deleting. Changes appear in the store at once.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-scopes",
+            "composio-shopify"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "edit-products"
+        ]
+      }
+    },
+    {
+      "label": "Only orders of the last 60 days",
+      "detail": {
+        "text": "Older orders need read_all_orders too, which has its own approval requirements.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-scopes"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-orders"
+        ]
+      }
+    },
+    {
+      "label": "One connection covers one store",
+      "detail": {
+        "text": "Your app is installed store by store. Connect each store that your agent should use.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-dashboard",
+            "composio-shopify"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal"
+        ],
+        "capabilities": []
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "route": "own-app",
+      "audience": "personal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. An app that you create in your store's organization can be installed there without a review. We connected one this way.",
+          "evidence": {
+            "label": "tested",
+            "refs": [
+              "shopify-own-app-run",
+              "shopify-dashboard",
+              "shopify-distribution"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "ordinary-consent",
+        "activeWorkMinutes": {
+          "min": 15,
+          "max": 30,
+          "label": "estimated",
+          "basis": "Our estimate. Our own run took about 9 minutes, but the store already existed and an agent did most of the clicking.",
+          "refs": [
+            "shopify-own-app-run"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "You own the store, so nobody else has to agree.",
+          "refs": [
+            "shopify-dashboard"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Shopify reviews public apps only. An app for stores in your own organization needs no review.",
+          "refs": [
+            "shopify-distribution",
+            "shopify-dashboard"
+          ]
+        },
+        "primaryBlocker": null
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "You connect a store that you own, and it is active.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "internal",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes. An app that belongs to your store's organization can be installed there without a review.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "shopify-dashboard",
+              "shopify-distribution"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "custom-registration",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 20,
+          "max": 45,
+          "label": "estimated",
+          "basis": "Our estimate for your own app, plus time to agree with whoever manages the store. We did not time it.",
+          "refs": [
+            "shopify-own-app-run"
+          ]
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "There is no wait if you may create and install apps in the store's organization. Otherwise someone with that permission has to act, and nobody can say how long that takes.",
+          "refs": [
+            "shopify-permissions",
+            "shopify-dashboard"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": 0,
+          "label": "documented",
+          "basis": "Shopify reviews public apps only. An app for stores in your own organization needs no review.",
+          "refs": [
+            "shopify-distribution",
+            "shopify-dashboard"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "internal-approval",
+          "label": "You need permission to create and install apps in the store",
+          "summary": "You need permission to create apps in your company's Shopify organization, and to install them in the store.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "The store owner decides. We did not test this.",
+            "refs": [],
+            "unit": "business-days"
+          },
+          "resolvedBy": "admin",
+          "nextStep": "Ask the store owner for app development permission, or ask them to install the app for you.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "shopify-permissions",
+              "shopify-dashboard"
+            ]
+          }
+        }
+      },
+      "exceptions": [],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "The app belongs to the same organization as the store.",
+        "Time for code in your own application is not included."
+      ]
+    },
+    {
+      "route": "own-app",
+      "audience": "external",
+      "eligibility": {
+        "status": "eligible",
+        "reason": {
+          "text": "Yes, in one of two ways. An app for many merchants goes through the Shopify App Store, which reviews it. An app for one merchant needs no review, but it stays limited to that merchant.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "shopify-distribution",
+              "shopify-choose-distribution"
+            ]
+          }
+        },
+        "nextStep": null
+      },
+      "facts": {
+        "technical": "multiple-dependencies",
+        "approval": "simple-admin-approval",
+        "activeWorkMinutes": {
+          "min": 45,
+          "max": null,
+          "label": "estimated",
+          "basis": "Our estimate. For one merchant: at least 45 minutes for the app, the allowed addresses and the install link. For many merchants: at least half a day more for the store listing, the automated checks and the test instructions. We timed neither, so we give no upper limit.",
+          "refs": [
+            "shopify-review"
+          ],
+          "typical": "Many merchants: at least 4 hours more"
+        },
+        "internalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "Every merchant installs the app and accepts its permissions, whether you serve one or many. Nobody can say how quickly each one does that.",
+          "refs": [
+            "shopify-choose-distribution"
+          ]
+        },
+        "externalWaitDays": {
+          "min": 0,
+          "max": null,
+          "label": "unknown",
+          "basis": "For one merchant or one Plus organization, Shopify does not review the app. For many merchants it does, and it does not publish how long that takes.",
+          "refs": [
+            "shopify-review",
+            "shopify-distribution"
+          ]
+        },
+        "primaryBlocker": {
+          "category": "external-approval",
+          "label": "If you serve many merchants: Shopify's review",
+          "summary": "An app for unrelated merchants needs Shopify's review first. An app for one merchant, or for the stores of one Plus organization, does not.",
+          "timeImpact": {
+            "min": 0,
+            "max": null,
+            "label": "unknown",
+            "basis": "Shopify publishes no review time. An app for one merchant is not reviewed.",
+            "refs": [],
+            "unit": "business-days"
+          },
+          "resolvedBy": "provider",
+          "nextStep": "Decide first whether you serve one merchant or many, because you can't change this later. For many, run Shopify's automated checks early.",
+          "evidence": {
+            "label": "documented",
+            "refs": [
+              "shopify-distribution",
+              "shopify-choose-distribution",
+              "shopify-review"
+            ]
+          }
+        },
+        "approvalAtMost": "detailed-evidence-or-demo"
+      },
+      "exceptions": [
+        {
+          "capabilities": [
+            "read-orders"
+          ],
+          "reason": {
+            "text": "Orders are protected customer data. For one merchant, you switch the access on yourself and Shopify grants it at once. For many merchants, Shopify also checks why you need the data and how you protect it.",
+            "evidence": {
+              "label": "documented",
+              "refs": [
+                "shopify-customer-data",
+                "shopify-review"
+              ]
+            }
+          },
+          "facts": {
+            "primaryBlocker": {
+              "category": "external-approval",
+              "label": "If you serve many merchants: review of app and customer data",
+              "summary": "For unrelated merchants, Shopify must review your app and also approve its access to protected customer data. For one merchant, you switch that access on yourself.",
+              "timeImpact": {
+                "min": 0,
+                "max": null,
+                "label": "unknown",
+                "basis": "Shopify publishes no review time. An app for one merchant is not reviewed.",
+                "refs": [],
+                "unit": "business-days"
+              },
+              "resolvedBy": "provider",
+              "nextStep": "Ask only for the customer fields that you need. For many merchants, write down why you need each one before you submit, because you can't ask while the review is running.",
+              "evidence": {
+                "label": "documented",
+                "refs": [
+                  "shopify-customer-data",
+                  "shopify-review"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "waitsRunInParallel": false,
+      "assumptions": [
+        "For one merchant, or the stores of one Plus organization, you choose custom distribution, and Shopify does not review the app. For many merchants, you choose public distribution, and it does.",
+        "Time for code in your own application is not included."
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "An active Shopify store, and its permanent name ending in myshopify.com. You find it in the store's settings under Domains. A development store works too.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-shopify",
+            "shopify-dashboard"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Active Shopify store and its permanent name"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A Composio project, its API key, and Composio's SDK for Python or TypeScript in your application. The API key is under Settings in the Composio dashboard.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "composio-quickstart"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "managed",
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Composio project and API key"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "If an agent should do the browser steps, a browser that it can control and where you are signed in to Shopify and Composio. You can also do every step yourself.",
+        "evidence": {
+          "label": "tested",
+          "refs": [
+            "shopify-own-app-run"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Browser your agent can control (optional)"
+    },
+    {
+      "neededFrom": "admin",
+      "requirement": {
+        "text": "Permission to develop apps in the organization that owns the store, and to install them. The organization's owner or administrator gives it.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-permissions"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "label": "Permission to develop and install apps"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A decision about who gets the app. One merchant, or stores of one Plus organization, means custom distribution. Many merchants means public distribution.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-choose-distribution"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "Your choice: one merchant or many"
+    },
+    {
+      "neededFrom": "you",
+      "requirement": {
+        "text": "A finished app that passes Shopify's automated checks, a store listing, and registration for the Shopify App Store, which costs a one-time fee.",
+        "evidence": {
+          "label": "documented",
+          "refs": [
+            "shopify-review",
+            "shopify-distribution"
+          ]
+        }
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "label": "For many merchants: a finished app and a store listing"
+    }
+  ],
+  "steps": [
+    {
+      "id": "start-auth-config",
+      "phase": "setup",
+      "title": "Copy the redirect URL from Composio",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Composio dashboard, Auth Configs",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "Click Create, choose Shopify, and select OAuth2 with your own credentials. Copy the redirect URL that the form shows. Keep the form open.",
+      "expectedResult": "You have the redirect URL for this auth config.",
+      "check": "Use the URL from your own form. Ours ended in /api/v1/auth-apps/add.",
+      "ifItFails": "If the form offers no redirect URL, check that OAuth2 is selected and not another method.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "composio-shopify"
+        ]
+      }
+    },
+    {
+      "id": "create-app",
+      "phase": "setup",
+      "title": "Create the app and its first version",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Shopify Dev Dashboard, Apps",
+        "url": "https://dev.shopify.com/dashboard"
+      },
+      "action": "Click Create app and choose Start from Dev Dashboard. Enter a name and your app's address, and paste Composio's redirect URL under Allowed redirection URLs. If your app has no page inside Shopify, turn off embedding.",
+      "expectedResult": "The new version lists your address and the redirect URL.",
+      "check": "Check at the top that you are in the organization that owns the store. We used Shopify's placeholder page as the app's address for our test.",
+      "ifItFails": "If you can't create an app, ask the organization's owner for app development permission.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "shopify-dashboard",
+          "composio-shopify"
+        ]
+      }
+    },
+    {
+      "id": "choose-distribution",
+      "phase": "setup",
+      "title": "Choose one merchant or many",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "A comparison of both methods for your customers.",
+      "location": {
+        "label": "Shopify Dev Dashboard, your app, Home, Distribution",
+        "url": "https://dev.shopify.com/dashboard"
+      },
+      "action": "Click Select distribution method. Choose Custom distribution for one merchant or one Plus organization. Choose Public distribution for everyone else. Think first, because you can't change it.",
+      "expectedResult": "The card shows your choice and what to do next.",
+      "check": "The card is missing if you created the app in a store's own organization. Then create the app in a Partner organization.",
+      "ifItFails": "If you chose the wrong method, create a new app.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-choose-distribution",
+          "shopify-distribution"
+        ]
+      }
+    },
+    {
+      "id": "release-version",
+      "phase": "setup",
+      "title": "Add only the scopes you need, and release",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Shopify Dev Dashboard, your app, Versions",
+        "url": "https://dev.shopify.com/dashboard"
+      },
+      "action": "Read products needs read_products, edit products needs write_products, and orders need read_orders. Add only those, and click Release.",
+      "expectedResult": "The version is marked Active.",
+      "check": "A saved draft has no effect. Only a released version counts.",
+      "ifItFails": "If you change scopes later, release a new version. Every store must then accept the new permissions.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "shopify-dashboard",
+          "shopify-scopes"
+        ]
+      }
+    },
+    {
+      "id": "enable-customer-data",
+      "phase": "setup",
+      "title": "Switch on access to protected customer data",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The reason why your app needs each kind of customer data.",
+      "location": {
+        "label": "Shopify Dev Dashboard, your app, Settings, Access requests",
+        "url": "https://dev.shopify.com/dashboard"
+      },
+      "action": "Find Protected customer data access and click Manage. Select customer data, and only those fields, such as names, that you need. For your own stores or one merchant, click Request access. For a public app, enter your reasons and save. The review comes later.",
+      "expectedResult": "Shopify shows the access as granted, or as Included by default for older apps.",
+      "check": "Order numbers and status need the first level only. Names, addresses, phone numbers and emails need the second level.",
+      "ifItFails": "If orders come back empty with a message about approval, this setting is missing.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-orders"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-customer-data",
+          "shopify-customer-data-change"
+        ]
+      }
+    },
+    {
+      "id": "allow-addresses",
+      "phase": "setup",
+      "title": "Allow Composio's IP addresses",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The current list of addresses for your Composio region.",
+      "location": {
+        "label": "Shopify Dev Dashboard, your app, Settings, IP allowlist",
+        "url": "https://dev.shopify.com/dashboard"
+      },
+      "action": "Open the network policies and create one with every address that Composio lists for your region. Add your own servers if they call Shopify too. Assign the policy to your app and enforce it.",
+      "expectedResult": "The policy is enforced on your app.",
+      "check": "Shopify requires this for apps outside your organization, also for public ones. From 1 January 2027, one custom app without a list stops you from installing any of your custom apps there.",
+      "ifItFails": "If calls fail with a 403 error afterwards, compare the address in Shopify's log with your list.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-ip-allowlist",
+          "shopify-ip-change",
+          "composio-outbound-ips"
+        ]
+      }
+    },
+    {
+      "id": "set-scopes",
+      "phase": "setup",
+      "title": "Choose the same scopes in Composio",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "The open auth config form in Composio",
+        "url": "https://dashboard.composio.dev/~/project/auth-configs"
+      },
+      "action": "Remove every preselected scope that you don't need, until the list matches the version you released.",
+      "expectedResult": "Both lists are identical.",
+      "check": "In our run, the form started with 36 scopes, including changes to orders and customers. We kept one.",
+      "ifItFails": "If connecting fails, compare both lists. A scope in Composio that your app does not have can cause it.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "composio-shopify"
+        ]
+      }
+    },
+    {
+      "id": "enter-credentials",
+      "phase": "setup",
+      "title": "Enter the client ID and secret yourself",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The client ID, which is not secret, and every other field of the form.",
+      "location": {
+        "label": "Shopify Dev Dashboard, your app, Settings",
+        "url": "https://dev.shopify.com/dashboard"
+      },
+      "action": "Copy the client ID and the client secret into Composio's form, and click Create Auth Config. Move the secret yourself, and never paste it into a chat with an agent.",
+      "expectedResult": "The new auth config is listed, with no connected accounts yet.",
+      "check": null,
+      "ifItFails": "If connecting fails with an error about the client, copy both values again from the same app.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "composio-shopify"
+        ]
+      }
+    },
+    {
+      "id": "use-auth-config",
+      "phase": "setup",
+      "title": "Use this auth config in your code",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your application's code. Composio's page has complete examples",
+        "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app"
+      },
+      "action": "Copy the auth config ID, which starts with ac_. An auth config that you made in the dashboard also needs one setting: update it in code with is_enabled_for_tool_router set to true (isEnabledForToolRouter in TypeScript). Then create a session with your own ID for the user, and pass the auth config ID under shopify in auth_configs (Python) or authConfigs (TypeScript).",
+      "expectedResult": "You have a session. It is Composio's link between one user, their connected accounts and the tools.",
+      "check": "If you leave out the auth config ID, the session uses Composio's default Shopify app instead of the one you set up.",
+      "ifItFails": "If creating the session fails, check that the API key belongs to the project that holds the auth config.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-managed-vs-custom",
+          "composio-session-account"
+        ]
+      }
+    },
+    {
+      "id": "connect-store",
+      "phase": "approval",
+      "title": "Install the app and connect the store",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The code that asks for the link. You review the permissions and install the app.",
+      "location": {
+        "label": "Your code, in the session you created",
+        "url": "https://docs.composio.dev/docs/authentication/manually-authenticating"
+      },
+      "action": "Call session.authorize(\"shopify\") and open the link that it returns. Enter only the first part of the store's permanent name, without myshopify.com. Check the app's name and its permissions, and click Install.",
+      "expectedResult": "The connected account changes to Active.",
+      "check": "Active only proves the installation. It does not prove that every action works.",
+      "ifItFails": "If Shopify does not find the store, use the permanent name from Settings, Domains, and not your own domain.",
+      "approval": {
+        "kind": "workspace-consent",
+        "reviewer": "you, as the person who connects",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "composio-shopify",
+          "composio-connection-status",
+          "shopify-dashboard"
+        ]
+      }
+    },
+    {
+      "id": "get-permission",
+      "phase": "approval",
+      "title": "Get permission from the store owner",
+      "owner": "admin",
+      "performer": "admin",
+      "agentPrepares": "A short message to the owner: what the app does, and why it needs each scope.",
+      "location": {
+        "label": "Your company's Shopify organization settings",
+        "url": "https://shopify.dev/docs/apps/build/dev-dashboard/user-permissions"
+      },
+      "action": "The owner gives you a role with app development permission, or installs the app for you from its Installs card.",
+      "expectedResult": "You can open the Dev Dashboard and install the app in the store.",
+      "check": null,
+      "ifItFails": "If they refuse, ask which scope caused concern, or test in a development store first.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "your store owner",
+        "materials": [
+          "What the app does",
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": "Test in a development store."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-permissions",
+          "shopify-dashboard"
+        ]
+      },
+      "onlyIf": "you can't create or install apps yourself"
+    },
+    {
+      "id": "submit-review",
+      "phase": "approval",
+      "title": "Submit your app to the Shopify App Store",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "Drafts of the listing and of the test instructions.",
+      "location": {
+        "label": "Shopify App Store review page",
+        "url": "https://shopify.dev/docs/apps/launch/app-store-review/submit-app-for-review"
+      },
+      "action": "Complete the listing, run the automated checks and fix what they find. Give the reviewers instructions and a test store. Then submit.",
+      "expectedResult": "The app's status is Published.",
+      "check": "Shopify publishes no review time. You can have only one new app in review at a time.",
+      "ifItFails": "Answer every review email. If you leave issues open, Shopify can pause your submissions for a while.",
+      "approval": {
+        "kind": "provider-review",
+        "reviewer": "Shopify",
+        "materials": [
+          "Store listing",
+          "Test instructions",
+          "Reasons for any protected customer data"
+        ],
+        "meanwhile": "Test everything in a development store."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-review",
+          "shopify-choose-distribution"
+        ]
+      },
+      "onlyIf": "you chose Public distribution"
+    },
+    {
+      "id": "merchant-install",
+      "phase": "approval",
+      "title": "Have each merchant install the app",
+      "owner": "admin",
+      "performer": "admin",
+      "agentPrepares": "A message for merchants: what your product does in their store, and why it needs each scope.",
+      "location": {
+        "label": "Your install link, or your page in the Shopify App Store",
+        "url": "https://shopify.dev/docs/apps/launch/distribution/select-distribution-method"
+      },
+      "action": "Send the link from your own application to each merchant. They check the permissions and click Install.",
+      "expectedResult": "The merchant's connected account is Active.",
+      "check": "If you add a scope later, every merchant must accept it again.",
+      "ifItFails": "If a merchant can't install a custom app, check that you generated the link for exactly their store.",
+      "approval": {
+        "kind": "installation",
+        "reviewer": "each merchant's store owner",
+        "materials": [
+          "The exact scopes and why you need each one"
+        ],
+        "meanwhile": "Use your own development store."
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-choose-distribution",
+          "shopify-dashboard"
+        ]
+      }
+    },
+    {
+      "id": "connect-users",
+      "phase": "approval",
+      "title": "Let your users connect their own accounts",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": "The code that creates a session for each user and calls session.authorize(\"shopify\").",
+      "location": {
+        "label": "Your application",
+        "url": "https://docs.composio.dev/docs/authentication/manually-authenticating"
+      },
+      "action": "Create a session for each user with that user's own ID, and send them the link from session.authorize(\"shopify\"). They enter their store's name, review the permissions and approve.",
+      "expectedResult": "Each person has their own Active connected account in Composio.",
+      "check": "Each connection acts as the person who made it. Never share one connection between people.",
+      "ifItFails": "If a connection stays Initiated, that person did not finish. Send them a new link.",
+      "approval": {
+        "kind": "workspace-consent",
+        "reviewer": "each person who connects",
+        "materials": [],
+        "meanwhile": null
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-connection-status",
+          "composio-session-account"
+        ]
+      }
+    },
+    {
+      "id": "check-granted",
+      "phase": "validation",
+      "title": "Compare what Shopify really granted",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Call session.execute(\"SHOPIFY_GET_ACCESS_SCOPES\", ...) without any arguments. It only reads data.",
+      "expectedResult": "data lists exactly the scopes that you chose.",
+      "check": null,
+      "ifItFails": "If a scope is missing, release a version that has it, add it in Composio and connect again.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "composio-shopify",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-read-products",
+      "phase": "validation",
+      "title": "Look up a product you know",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Call session.execute(\"SHOPIFY_GRAPH_QL_PRODUCTS\", ...) with operation set to list_products and first set to 5. It only reads data.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and you recognize a product in data.",
+      "check": "An empty list proves nothing. If the store is empty, add a test product first.",
+      "ifItFails": "If Shopify answers ACCESS_DENIED, read_products is missing.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-products"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-shopify",
+          "shopify-scopes",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-edit-product",
+      "phase": "validation",
+      "title": "Change one draft product",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Create a product with the status Draft. Then call session.execute(\"SHOPIFY_GRAPH_QL_PRODUCTS\", ...) once, with operation set to update_product, and change only its title.",
+      "expectedResult": "The new title appears in the Shopify admin.",
+      "check": "Look for userErrors in data. Shopify can answer with success and still refuse the change.",
+      "ifItFails": "If Shopify answers ACCESS_DENIED, write_products is missing.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "edit-products"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-shopify",
+          "shopify-scopes",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "test-read-orders",
+      "phase": "validation",
+      "title": "Look up a test order",
+      "owner": "you",
+      "performer": "agent",
+      "agentPrepares": null,
+      "location": {
+        "label": "Your code, in the same session",
+        "url": "https://docs.composio.dev/docs/sessions/executing-tools"
+      },
+      "action": "Place a test order first. Then call session.execute(\"SHOPIFY_GRAPH_QL_ORDERS\", ...) with operation set to list_orders and first set to 5. Look only at order numbers and status.",
+      "expectedResult": "result_type (resultType in TypeScript) is completed, and data includes your test order.",
+      "check": "A zero or an empty list proves nothing. Compare it with the log in the next step.",
+      "ifItFails": "If Shopify names protected customer data, switch on that access. If it answers ACCESS_DENIED, read_orders is missing.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-orders"
+        ]
+      },
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-shopify",
+          "shopify-customer-data",
+          "composio-executing"
+        ]
+      }
+    },
+    {
+      "id": "check-logs",
+      "phase": "validation",
+      "title": "Check the answers in Shopify's own log",
+      "owner": "you",
+      "performer": "you",
+      "agentPrepares": null,
+      "location": {
+        "label": "Shopify Dev Dashboard, your app, Logs",
+        "url": "https://dev.shopify.com/dashboard"
+      },
+      "action": "Open the log and look at the calls you just made.",
+      "expectedResult": "Every call has status 200, and none reports an error.",
+      "check": "Don't skip this. In our run, a tool reported success and a count of 0, but the log showed that Shopify had refused the call.",
+      "ifItFails": "If you see 403, a scope or a permission is missing. Treat the result as unknown, not as zero.",
+      "approval": null,
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      },
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "shopify-logs"
+        ]
+      }
+    }
+  ],
+  "blockers": [
+    {
+      "id": "zero-hides-refusal",
+      "category": "technical-prerequisite",
+      "summary": "A tool reports 0, although the store has data.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We saw this, but did not add read_orders to solve it.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "One of Composio's older tools turns a refused request into the number zero. In our run it reported success and 0 abandoned checkouts, while Shopify's log showed a 403 error for missing read_orders. Check Shopify's log before you trust a zero. Composio's page for SHOPIFY_GET_CHECKOUTS_COUNT says the same.",
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "composio-shopify",
+          "shopify-logs"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-orders"
+        ]
+      }
+    },
+    {
+      "id": "scope-refused",
+      "category": "technical-prerequisite",
+      "summary": "Shopify refuses a call with a 403 error or ACCESS_DENIED.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We saw the error, but did not add the scope.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Read which scope is missing. Add it to a new version of your app, release it, add it in Composio, and install the app again. In our run, counting blog posts failed this way, because we had not asked for read_content.",
+      "evidence": {
+        "label": "tested",
+        "refs": [
+          "shopify-own-app-run",
+          "shopify-dashboard",
+          "shopify-scopes"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "customer-data-refused",
+      "category": "technical-prerequisite",
+      "summary": "Order data is empty, or Shopify says that the app is not approved to use it.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Open Settings, Access requests in the Dev Dashboard, and switch on protected customer data. Ask for single fields, such as names, only if you need them.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-customer-data",
+          "shopify-customer-data-change"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": [
+          "read-orders"
+        ]
+      }
+    },
+    {
+      "id": "app-not-found",
+      "category": "technical-prerequisite",
+      "summary": "Shopify shows App not found when you connect.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "You are using Composio's default app, which may not be available. Pass the ID of your own auth config when you create the session, and connect again.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-shopify",
+          "composio-managed-vs-custom"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "address-refused",
+      "category": "technical-prerequisite",
+      "summary": "Every call fails with a 403 error after you enforce a network policy.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Add every address that Composio lists for your region. If you only add some of them, calls fail from time to time.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-ip-allowlist",
+          "composio-outbound-ips"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "connection-expired",
+      "category": "technical-prerequisite",
+      "summary": "A connection worked, and later stops.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "Our connection still worked after 80 minutes. We did not test longer.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Access tokens end after an hour and must be renewed. If the account shows Expired, connect the store again. We could not see how Composio renews the token.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-tokens",
+          "shopify-token-change",
+          "composio-managed-vs-custom"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "app-paused",
+      "category": "technical-prerequisite",
+      "summary": "Calls fail with a 403 error after a long time without use.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Shopify pauses an app of a store's own organization after 180 days without activity. Open the app in the Dev Dashboard and click Reactivate API access.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "shopify-paused"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal"
+        ],
+        "capabilities": []
+      }
+    },
+    {
+      "id": "account-not-found",
+      "category": "technical-prerequisite",
+      "summary": "The account is Active, but your session can't find it.",
+      "timeImpact": {
+        "min": 0,
+        "max": null,
+        "label": "unknown",
+        "basis": "We did not run into this problem.",
+        "refs": [],
+        "unit": "working-minutes"
+      },
+      "resolvedBy": "you",
+      "nextStep": "Check that the session uses the same user ID and the same auth config as the account, and that is_enabled_for_tool_router is on. You can't change the user ID of an existing account, so connect again under the right one.",
+      "evidence": {
+        "label": "documented",
+        "refs": [
+          "composio-session-account"
+        ]
+      },
+      "appliesTo": {
+        "routes": [
+          "own-app"
+        ],
+        "audiences": [
+          "personal",
+          "internal",
+          "external"
+        ],
+        "capabilities": []
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "shopify-dashboard",
+      "title": "Create apps using the Dev Dashboard",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-permissions",
+      "title": "User permissions",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/user-permissions",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-scopes",
+      "title": "Access scopes",
+      "url": "https://shopify.dev/docs/api/usage/access-scopes",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-distribution",
+      "title": "About app distribution",
+      "url": "https://shopify.dev/docs/apps/launch/distribution",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-choose-distribution",
+      "title": "Select a distribution method",
+      "url": "https://shopify.dev/docs/apps/launch/distribution/select-distribution-method",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-review",
+      "title": "Submit your app for review",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/submit-app-for-review",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-customer-data",
+      "title": "Work with protected customer data",
+      "url": "https://shopify.dev/docs/apps/launch/protected-customer-data",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-customer-data-change",
+      "title": "New custom apps must enable access to protected customer data",
+      "url": "https://shopify.dev/changelog/posts/new-custom-apps-must-enable-access-to-protected-customer-data",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-ip-allowlist",
+      "title": "Restrict API access with an IP allowlist",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/ip-allowlist",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-ip-change",
+      "title": "IP allowlists for custom apps outside your organization",
+      "url": "https://shopify.dev/changelog/posts/ip-allowlists-are-now-required-for-custom-apps-installed-outside-your-organization",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-tokens",
+      "title": "Access tokens",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-token-change",
+      "title": "Expiring access tokens for new custom apps",
+      "url": "https://shopify.dev/changelog/posts/expiring-offline-access-tokens-required-for-new-custom-apps-as-of-december-1-2026",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-paused",
+      "title": "Custom apps are paused after 180 days without activity",
+      "url": "https://shopify.dev/changelog/posts/merchant-organization-custom-apps-are-now-paused-after-180-days-of-no-activity",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "shopify-logs",
+      "title": "Monitoring and logs",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/monitoring-and-logs",
+      "publisher": "provider",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-shopify",
+      "title": "Composio Shopify toolkit",
+      "url": "https://docs.composio.dev/toolkits/shopify",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-outbound-ips",
+      "title": "Outbound IP addresses",
+      "url": "https://docs.composio.dev/docs/security/outbound-ips",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-managed-vs-custom",
+      "title": "Managed vs custom auth",
+      "url": "https://docs.composio.dev/docs/authentication/custom-app-vs-managed-app",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-connection-status",
+      "title": "Manual auth management (Connect Links and status)",
+      "url": "https://docs.composio.dev/docs/authentication/manually-authenticating",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-session-account",
+      "title": "When a session can't find a connected account",
+      "url": "https://docs.composio.dev/docs/authentication/session-cant-find-account",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-quickstart",
+      "title": "Composio quickstart",
+      "url": "https://docs.composio.dev/docs/quickstart",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    },
+    {
+      "id": "composio-executing",
+      "title": "Execute session tools",
+      "url": "https://docs.composio.dev/docs/sessions/executing-tools",
+      "publisher": "composio",
+      "accessed": "2026-12-25"
+    }
+  ],
+  "attempts": [
+    {
+      "id": "shopify-own-app-run",
+      "date": "2026-12-24",
+      "summary": "We connected one empty trial store through our own app with only read_products, and compared Composio's answers with Shopify's log.",
+      "agentDid": [
+        "Created the app, released a version with read_products and set the redirect URL",
+        "Removed 35 of 36 preselected scopes in Composio",
+        "Ran four read-only tools and compared them with Shopify's log"
+      ],
+      "humanDid": [
+        "Set up the trial store before the run",
+        "Entered the client secret and created the auth config",
+        "Entered the store's name and installed the app, which the agent could not see"
+      ],
+      "outcome": "The first call worked after about 9 minutes, not counting the store. Shopify confirmed the count of 0 products with status 200. It refused the count of blogs, as expected. Composio reported 0 abandoned checkouts, but Shopify had refused that call, so the real number is unknown.",
+      "providerReviewAttempted": false
+    }
+  ],
+  "corrections": [
+    {
+      "before": "Composio reported success and a count of 0, so the store has no abandoned checkouts.",
+      "after": "Shopify had refused the call. The number is unknown. Composio's page now says that this tool turns a refusal into zero.",
+      "refs": [
+        "shopify-own-app-run",
+        "composio-shopify"
+      ]
+    },
+    {
+      "before": "Only custom apps outside your organization need a list of allowed IP addresses.",
+      "after": "Public apps need one too, and Shopify removes those without one on 15 January 2027.",
+      "refs": [
+        "shopify-ip-allowlist"
+      ]
+    },
+    {
+      "before": "A call that still works after 80 minutes proves that Composio renews the token.",
+      "after": "It only proves that access continued. We did not see the token's type or its renewal.",
+      "refs": [
+        "shopify-own-app-run",
+        "shopify-tokens"
+      ]
+    }
+  ],
+  "notVerified": [
+    "Reading a real product, editing one, and reading orders.",
+    "Switching on protected customer data.",
+    "An app outside our own organization, the list of allowed addresses, and Shopify's review.",
+    "How Composio renews the token, and access after the store's trial ends.",
+    "Connecting and running tools from application code with a session."
+  ],
+  "metadata": {
+    "origin": "curated",
+    "verification": "unverified",
+    "quality": "complete",
+    "warnings": [],
+    "lastResearched": "2026-12-25",
+    "lastVerified": null
+  }
+}

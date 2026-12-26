@@ -1,0 +1,7 @@
+{
+  "eval/inputs.json": "a2bd1da30c857a29d042ca7c5ab0d72f26e646ba264f13c9ff51c1c981d8ec0f",
+  "eval/checks.json": "384b163f09438081f97377a588001d21da346539e430692d59823fd0e7ee468e",
+  "eval/baseline-prompt.md": "a1f7f324a2d51d34570fde6eb81f3f8a9ccb5a86ed4a5e009f24c5c28490ef19",
+  "eval/METHODOLOGY.md": "ef1ed05aa0121d173a98849f73c8b5e00a566a1f28e16a1616b1d6a305f60510",
+  "baselineRequest": "e795540e1b06f2352cf16a1a0de09ec7a055d85d34312cce6fa4a62825eb5972"
+}

@@ -1,0 +1,31 @@
+import {readFileSync as read,writeFileSync as write, mkdirSync,copyFileSync,readdirSync} from "node:fs";
+import {resolve} from "node:path";
+import {build} from "esbuild";
+import {compile} from "@tailwindcss/node";
+import {Scanner} from "@tailwindcss/oxide";
+import {createHash} from "node:crypto";
+const base=process.cwd();
+const css=await compile(read("app/globals.css","utf8"),{base,onDependency(){}});
+const tokens=new Scanner({sources:["app","components","lib","worker"].map(d=>({base:resolve(d),pattern:"**/*.{tsx,ts}",negated:false}))}).scan();
+const common={bundle:true,write:false,format:"esm",minify:true,legalComments:"none",target:"es2022",define:{"process.env.NODE_ENV":'"production"'}};
+const alias=Object.fromEntries(["link","navigation","image"].map(name=>["next/"+name,resolve("worker/"+name+".tsx")]));
+const client=(await build({...common,entryPoints:["worker/browser.tsx"],alias,metafile:true}));
+if(Object.keys(client.metafile.inputs).some(n=>/research\/(gemini|tavily)|worker\/index|live-config/.test(n)))throw Error("Unexpected server code in browser");
+const js=client.outputFiles[0].text;
+const styles=css.build(tokens);
+if(!styles.includes(".bg-ink")||/GEMINI_API_KEY|TAVILY_API_KEY|SUPABASE_SECRET_KEY/.test(js))throw Error("Browser build check failed");
+const hash=createHash('sha256').update(js).update(styles).digest('hex').slice(0,12);
+const content={["/app-"+hash+".js"]:[js,"text/javascript"],["/style-"+hash+".css"]:[styles,"text/css"],"/icon.svg":[read("app/icon.svg","utf8"),"image/svg+xml"]};
+for(const f of readdirSync("public/logos")) content["/logos/"+f]=[read("public/logos/"+f,"utf8"),"image/svg+xml"];
+const html='<!doctype html><html lang="en" class="h-full antialiased"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OAuth Guide for Composio</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style-'+hash+'.css"></head><body class="flex min-h-full flex-col"><div id="root" class="flex flex-col flex-1"><p>Opening OAuth Guide…</p></div><script type="module" src="/app-'+hash+'.js"></script></body></html>';
+const result=await build({...common,entryPoints:["worker/index.ts"],plugins:[{name:"host",setup(b){
+ b.onResolve({filter:/^assets:app$/},()=>({path:"assets",namespace:"embed"}));
+ b.onLoad({filter:/.*/,namespace:"embed"},()=>({contents:"export const assets="+JSON.stringify(content)+"; export const index="+JSON.stringify(html)}));
+ // No paid provider is linked into the hosted Worker.
+ b.onResolve({filter:/^\.\/research\/claude$/},()=>({path:"off",namespace:"disabled"}));
+ b.onLoad({filter:/.*/,namespace:"disabled"},()=>({contents:'export function calculateCost(){throw Error("Disabled")} export const buildRequest=calculateCost;'}));
+}}]});
+mkdirSync("dist/server",{recursive:true});mkdirSync("dist/.openai",{recursive:true});
+write("dist/server/index.js",result.outputFiles[0].text);
+copyFileSync(".openai/hosting.json","dist/.openai/hosting.json");
+console.log({worker:result.outputFiles[0].contents.length,js:js.length,css:styles.length});
