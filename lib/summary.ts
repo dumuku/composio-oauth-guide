@@ -79,9 +79,15 @@ export function getApprovals(
       return { kind, who, wait, state: "none", condition: null };
     }
     // Without a confirmed approval or a step for it, nobody knows if it exists.
+    // An admin's approval says nothing about a review by the provider.
+    const isOpen =
+      kind === "external" &&
+      facts.approval === "simple-admin-approval" &&
+      wait.min === 0 &&
+      wait.max === null;
     const state = condition
       ? "conditional"
-      : facts.approval === "unknown" && !step
+      : !step && (facts.approval === "unknown" || isOpen)
         ? "unconfirmed"
         : "required";
     return { kind, who, wait, state, condition };
@@ -326,7 +332,10 @@ export function getRequirements(
       .map(({ label }) => ({
         state: "maybe" as const,
         label: `Composio's authenticated proxy: ${label}`,
-        note: "Extra work, no ready-made tool",
+        note:
+          guide.composio.toolkit.status === "missing"
+            ? "Not confirmed, no toolkit listed"
+            : "Extra work, no ready-made tool",
       })),
     ...(route === "own-app"
       ? [{ state: "need" as const, label: `Your own ${provider} app` }]

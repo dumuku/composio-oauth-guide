@@ -16,7 +16,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test("503 then a stalled retry stops during identification, before the full run expires", async () => {
+test("503 then two stalled attempts stop during identification, before the full run expires", async () => {
   vi.useFakeTimers();
   const send = vi.fn(stalled).mockResolvedValueOnce(new Response("", { status: 503 }));
   const events: Activity[] = [];
@@ -24,8 +24,9 @@ test("503 then a stalled retry stops during identification, before the full run 
   const reply = client.ask(question, new AbortController().signal, "identify", (event) =>
     events.push(event),
   );
-  await vi.advanceTimersByTimeAsync(32001);
-  expect(send).toHaveBeenCalledTimes(2);
+  // One question may take 65 seconds, however many attempts it needs.
+  await vi.advanceTimersByTimeAsync(65001);
+  expect(send).toHaveBeenCalledTimes(3);
   expect(send.mock.calls[1][1]?.signal?.aborted).toBe(true);
   expect((await reply).failure).toBe("timeout");
   expect(events).toContainEqual(
@@ -37,6 +38,7 @@ test("503 then a stalled retry stops during identification, before the full run 
   expect(client.getUsage().timings).toMatchObject([
     { status: 503 },
     { deadline: "attempt" },
+    { deadline: "identify" },
   ]);
 });
 
@@ -122,7 +124,11 @@ test("a stalled body after HTTP 200 is also bounded", async () => {
     );
   const client = createGemini("mock", send);
   const reply = client.ask(question, new AbortController().signal, "identify");
-  await vi.advanceTimersByTimeAsync(30001);
+  await vi.advanceTimersByTimeAsync(65001);
   expect((await reply).failure).toBe("timeout");
-  expect(client.getUsage().timings).toMatchObject([{ deadline: "attempt", status: 200 }]);
+  // Repeated once, and never more often.
+  expect(client.getUsage().timings).toMatchObject([
+    { deadline: "attempt", status: 200 },
+    { status: 200 },
+  ]);
 });

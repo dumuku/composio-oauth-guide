@@ -2,6 +2,8 @@
 // does this, not a model, so a page that cannot be read or understood leads to
 // "uncertain" and never to "missing". The evaluation uses the same reader.
 
+import { cleanPage } from "./excerpts";
+
 const DOCS = "https://docs.composio.dev";
 const CATALOG_URL = `${DOCS}/toolkits`;
 const PAGE_TIMEOUT_MS = 10_000;
@@ -16,8 +18,10 @@ export type ComposioFacts = {
   authTypes: string[];
   /** Slugs of the ready-made actions. */
   tools: string[];
-  /** The facts in words. This is all that a research workflow receives. */
+  /** All the facts in words, as the frozen evaluation receives them. */
   text: string;
+  /** The same facts in parts. A stage only gets the ones that it needs. */
+  parts?: { header: string; notes: string | null };
   sourceUrls: string[];
 };
 
@@ -84,6 +88,11 @@ export async function readComposioFacts(
     ...list.matchAll(/^### (.+)\r?\n\r?\n\*\*Slug:\*\* `([A-Z0-9_]+)`/gm),
   ].map(([, title, slug]) => ({ title, slug }));
   const notes = /^## Frequently Asked Questions$([\s\S]*?)^## /m.exec(page)?.[1];
+  const header = [
+    `Toolkit: ${entry.name}, slug ${entry.slug}. Source: ${page ? url : CATALOG_URL}`,
+    `Authentication types: ${entry.authTypes.join(", ")}`,
+    `Managed OAuth app: ${managedOAuth}`,
+  ];
 
   return {
     toolkit: "available",
@@ -92,10 +101,12 @@ export async function readComposioFacts(
     authTypes: entry.authTypes,
     tools: tools.map((tool) => tool.slug),
     sourceUrls: [CATALOG_URL, ...(page ? [url] : [])],
+    parts: {
+      header: header.join("\n"),
+      notes: notes ? withoutCode(cleanPage(notes)).slice(0, MAX_NOTES_LENGTH) : null,
+    },
     text: [
-      `Toolkit: ${entry.name}, slug ${entry.slug}. Source: ${page ? url : CATALOG_URL}`,
-      `Authentication types: ${entry.authTypes.join(", ")}`,
-      `Managed OAuth app: ${managedOAuth}`,
+      ...header,
       ...(tools.length > 0
         ? [
             `Actions (${Math.min(tools.length, MAX_TOOLS)} of ${tools.length}):`,
@@ -111,6 +122,42 @@ export async function readComposioFacts(
         : []),
     ].join("\n"),
   };
+}
+
+/** The samples show how to call Composio's API, which no guide describes. */
+function withoutCode(notes: string): string {
+  return notes
+    .replace(/^```[\s\S]*?^```$/gm, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^#+ /gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * The facts for one stage. The names of the actions already say what they do,
+ * so their titles are left out. `actions` limits the list to the chosen ones.
+ */
+export function selectFacts(
+  { parts, tools, text }: ComposioFacts,
+  include: { actions: "none" | "all" | string[]; notes: boolean },
+): string {
+  if (!parts) return text;
+  const { actions } = include;
+  const chosen =
+    actions === "all"
+      ? tools.slice(0, MAX_TOOLS)
+      : tools.filter((tool) => actions !== "none" && actions.includes(tool));
+  return [
+    parts.header,
+    ...(actions === "all" && tools.length === 0
+      ? ["Actions: the list could not be read."]
+      : []),
+    ...(chosen.length > 0
+      ? [`Actions${actions === "all" ? "" : " that the notes use"}: ${chosen.join(", ")}`]
+      : []),
+    ...(include.notes && parts.notes ? ["Notes on the toolkit's page:", parts.notes] : []),
+  ].join("\n");
 }
 
 function describeAbsence(names: string[], catalog: CatalogEntry[]): ComposioFacts {

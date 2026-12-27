@@ -133,6 +133,6 @@ function loadComposioPage(path: string): Response {
     (tool) => `### ${tool}\n\n**Slug:** \`SAMPLE_NOTES_${tool}\`\n`,
   );
   return new Response(
-    `- **Composio-managed OAuth available?** Yes\n\n## Tools\n\n${tools.join("\n")}`,
+    `- **Composio-managed OAuth available?** Yes\n\n## Frequently Asked Questions\n\nComposio's own app requests notes:read, notes:write and members:read.\n\n## Tools\n\n${tools.join("\n")}`,
   );
 }

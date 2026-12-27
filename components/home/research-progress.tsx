@@ -19,6 +19,8 @@ function describe(event: Progress): string {
       return event.maySkipRegistration
         ? "Composio offers managed OAuth"
         : "OAuth support confirmed";
+    case "notes":
+      return "Found the permissions for " + event.capabilities.map((c) => c.label).join(", ");
     case "retry":
       return "Rechecking missing information";
     case "activity":
@@ -26,10 +28,13 @@ function describe(event: Progress): string {
         catalog: "Checking the Composio toolkit catalog",
         search: "Searching for developer documentation",
         extract: "Opening documentation pages",
-        backoff: "Gemini is temporarily unavailable. Retrying once.",
+        backoff:
+          "Gemini is temporarily unavailable. Retrying in " +
+          Math.max(1, Math.round((event.limitMs ?? 2000) / 1000)) +
+          "s. What we found so far is kept.",
         gemini:
-          event.attempt === 2
-            ? "Waiting for Gemini · attempt 2 of 2"
+          (event.attempt ?? 1) > 1
+            ? "Waiting for Gemini · attempt " + event.attempt + " of 3"
             : "Waiting for Gemini",
         deadline: "Request timed out",
         validate: "Validating the guide",
@@ -77,7 +82,7 @@ export function Running({
   const previous = entries.findLast(
     (e) => e.event.type === "activity" && e.event.operation === "backoff",
   )?.event;
-  const retry = request?.attempt === 2;
+  const retry = (request?.attempt ?? 1) > 1;
   const reason =
     previous?.type === "activity" && previous.status
       ? "HTTP " + previous.status
@@ -127,7 +132,7 @@ export function Running({
         </p>
         {(retry || request?.limitMs) && (
           <p className="mt-1 pl-6">
-            {retry && "First attempt · " + reason + ". "}
+            {retry && "Previous attempt · " + reason + ". "}
             {request?.limitMs &&
               "This attempt has a " + Math.ceil(request.limitMs / 1000) + "s limit."}
           </p>
@@ -151,6 +156,73 @@ export function Running({
       </div>
       <Activity entries={entries} />
     </div>
+  );
+}
+
+/**
+ * What a run confirmed before it failed. It comes from the events of this run
+ * only, is not saved, and is not a guide.
+ */
+export function Established({ entries }: { entries: Entry[] }) {
+  const find = <Type extends Progress["type"]>(type: Type) =>
+    entries.findLast(({ event }) => event.type === type)?.event as
+      | Extract<Progress, { type: Type }>
+      | undefined;
+  const app = find("identified");
+  const oauth = find("confirmed");
+  const notes = find("notes");
+  if (!app) return null;
+  const links = (oauth?.sourceUrls ?? []).filter((url) => url.startsWith("https://"));
+  const composio = !oauth
+    ? null
+    : oauth.maySkipRegistration
+      ? "Composio offers its own OAuth app for it. Check whether that covers your permissions before you register one."
+      : oauth.composioLimitation === "toolkit-missing"
+        ? "Composio lists no toolkit for it."
+        : oauth.composioLimitation === "managed-unavailable"
+          ? "Composio has a toolkit, but you need to register your own OAuth app."
+          : "What Composio supports is unclear.";
+  return (
+    <section className="mt-3 rounded-lg border border-line bg-white p-3 [overflow-wrap:anywhere]">
+      <h3 className="font-semibold text-ink">What we found before it stopped</h3>
+      <p className="mt-1 text-sm text-muted">
+        This is not a guide. Nobody has checked it, and it is gone when you leave the page.
+      </p>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        <li>
+          App: {app.name} ({app.domain})
+        </li>
+        <li>
+          {oauth
+            ? "OAuth for outside developers is documented."
+            : "Whether it offers OAuth to outside developers is still open."}{" "}
+          {links.slice(0, 2).map((url) => (
+            <a
+              key={url}
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="mr-2 text-accent underline underline-offset-2"
+            >
+              {new URL(url).hostname}
+            </a>
+          ))}
+        </li>
+        {composio && <li>{composio}</li>}
+        {notes?.capabilities.map(({ label, scopes }) => (
+          <li key={label}>
+            {label}: {scopes.length > 0 ? scopes.join(", ") : "no permission named"}
+          </li>
+        ))}
+        {notes?.gaps.slice(0, 3).map((gap) => <li key={gap}>Open: {gap}</li>)}
+      </ul>
+      <p className="mt-2 text-sm">
+        <span className="font-medium text-ink">Next: </span>
+        {oauth
+          ? "Read the linked documentation, and compare its permissions with the actions you need."
+          : "Ask the provider whether outside developers can register an OAuth app."}
+      </p>
+    </section>
   );
 }
 
@@ -257,7 +329,7 @@ export function Timeout({
   const timedOut = entries.at(-1)?.event;
   const retry =
     attempt?.type === "activity" &&
-    attempt.attempt === 2 &&
+    (attempt.attempt ?? 1) > 1 &&
     timedOut?.type === "activity" &&
     timedOut.operation === "deadline";
   const count = sources(entries).opened.length;
@@ -273,9 +345,9 @@ export function Timeout({
       <p className="mt-2">
         {count > 0 && "We opened " + count + (count === 1 ? " page. " : " pages. ")}
         {retry
-          ? "Gemini was unavailable on the first attempt and the retry timed out."
+          ? "Gemini was unavailable at first, and the retry timed out."
           : timedOut?.type === "activity" && timedOut.deadline === "attempt"
-            ? "Gemini didn’t respond within 30 seconds."
+            ? "Gemini didn’t respond in time, twice in a row."
             : "Research reached its time limit."}{" "}
         No guide was saved.
       </p>

@@ -3,6 +3,7 @@ import { assess, finalizeGuide } from "@/lib/assessment";
 import { curatedGuides } from "@/lib/guides";
 import type { Estimate, GuideDraft } from "@/lib/schema";
 import {
+  getApprovals,
   getLimits,
   getMetrics,
   getResponsibilities,
@@ -139,4 +140,22 @@ test("tasks come from the steps, and preparing is not doing", () => {
   expect(youDo).toContainEqual({ stepId: id, text: title });
   expect(agentPrepares).toContainEqual({ stepId: id, text: "A short list" });
   expect(agentDoes.some((task) => task.stepId === id)).toBe(false);
+});
+
+test("an admin's approval does not make a review by the provider required", () => {
+  const draft = exampleDraft();
+  const scenario = draft.scenarios.find(
+    ({ route, audience }) => route === "own-app" && audience === "internal",
+  )!;
+  scenario.facts.approval = "simple-admin-approval";
+  scenario.facts.internalWaitDays = scenario.facts.externalWaitDays = unknownTime;
+  draft.steps = draft.steps.filter(({ approval }) => approval?.kind !== "provider-review");
+  const guide = finalizeGuide(draft);
+  const selection = {
+    capabilities: guide.capabilities.map(({ id }) => id),
+    audience: "internal" as const,
+  };
+  const { internal, external } = getApprovals(guide, assess(guide, "own-app", selection)!);
+  expect(internal.state).toBe("required");
+  expect(external.state).toBe("unconfirmed");
 });

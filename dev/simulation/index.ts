@@ -121,7 +121,7 @@ const loadComposioPage: typeof fetch = async (input) => {
     (tool) => `### ${tool.toLowerCase()}\n\n**Slug:** \`${app.slug}_${tool}\`\n`,
   );
   return new Response(
-    `- **Composio-managed OAuth available?** ${app.managed}\n\n## Tools\n\n${tools.join("\n")}`,
+    `- **Composio-managed OAuth available?** ${app.managed}\n\n## Frequently Asked Questions\n\nComposio's own app requests notes:read, notes:write and members:read.\n\n## Tools\n\n${tools.join("\n")}`,
   );
 };
 

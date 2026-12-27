@@ -83,6 +83,8 @@ export type Gathered = {
   evidence: string;
   pages: Page[];
   failure: Failure | null;
+  /** A search or a page about access failed, so something could be missing. */
+  isIncomplete?: boolean;
 };
 
 /** Searches and reads pages for a model that cannot do it itself. */

@@ -260,6 +260,8 @@ All six follow-up requests saved partial guides in 38–89 seconds. Four used is
 
 **Release decision.** Keep live research available with explicit gaps. Keep verification pending until an authorized developer can complete the intended action. [Run-by-run results and remaining questions](agent-evaluation/delivery-retest.md)
 
+**Latest round.** On six other unfamiliar apps, that hosted version delivered three guides and a revised version delivered six, with a median time of 21 instead of 40 seconds on the five planned apps. Quality still missed the release gates. [Causes, changes and scorecard](agent-evaluation/reliability-optimization.md)
+
 ## 12. Limitations and Risks
 
 | Risk | Decision |

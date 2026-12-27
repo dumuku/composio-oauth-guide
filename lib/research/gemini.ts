@@ -1,5 +1,6 @@
 import type { Stage } from "./investigate";
 import { z } from "zod";
+import { describeTypes } from "./format";
 import type { Answer, Failure, Question, Notify, Activity } from "./researcher";
 
 // The only place that asks Gemini. It uses the documented REST address with one
@@ -21,16 +22,27 @@ export function geminiUrl(model: GeminiModel) {
   return `https://generativelanguage.googleapis.com/v1beta/models/${model}`;
 }
 
-/** For one whole run, including the correction and every failed request. */
-export const MAX_ATTEMPTS = 4;
+/**
+ * For one whole run, including the correction and every failed request. Four
+ * requests are the most that a guide needs, and each may be repeated.
+ */
+export const MAX_ATTEMPTS = 8;
+/** For one question. An overload often passes within some seconds. */
+const TRIES = 3;
 const MAX_OUTPUT_TOKENS = 48_000;
 /** A longer prompt is not sent. The evidence has smaller limits of its own. */
 const MAX_PROMPT_CHARACTERS = 420_000;
+/** The first pause. The second is three times as long. Both vary a little. */
 const REPEAT_DELAY_MS = 2_000;
+/** A longer pause would leave the visitor waiting without any progress. */
+const LONGEST_DELAY_MS = 30_000;
+/** Identification is short. A long answer is given more time before a repeat. */
+const TRY_MS = { identify: 30_000, investigate: 60_000, consolidate: 75_000 };
+const IDENTIFY_MS = 65_000;
 /**
- * The documentation says that very large or deeply nested schemas may be
- * rejected, without a number. A rejection would use up the one correction, so
- * the format of a whole guide goes into the prompt instead.
+ * Gemini rejects the exact format of a whole guide, because it has "too many
+ * states". Above this size, only the structure is enforced, and the prompt
+ * explains the rest. Without any schema, the answer was sometimes no JSON.
  */
 const MAX_SCHEMA_CHARACTERS = 6_000;
 
@@ -42,6 +54,10 @@ export type GeminiUsage = {
     status: number;
     elapsedMs: number;
     deadline?: Activity["deadline"];
+    /** Of this request. Missing if the service did not report them. */
+    tokens?: { input: number; output: number; thoughts: number };
+    /** Which limit a 429 named. Never the text of the error. */
+    quota?: QuotaPeriod;
   }[];
   /** The model as the API names it. Null before the first answer. */
   model: string | null;
@@ -126,29 +142,34 @@ export function createGemini(
     stage: Stage = "consolidate",
     notify?: Notify,
   ): Promise<Answer> {
-    const schema = toGeminiSchema(format);
-    const isEnforced =
-      acceptsSchema && JSON.stringify(schema).length <= MAX_SCHEMA_CHARACTERS;
-    // As text, the complete format with all of its rules is fine.
-    const text = isEnforced ? prompt : describeFormat(prompt, z.toJSONSchema(format));
+    const exact = toGeminiSchema(format);
+    const isSmall = JSON.stringify(exact).length <= MAX_SCHEMA_CHARACTERS;
+    const schema = isSmall ? exact : toStructure(format);
+    // A value of any type cannot be enforced.
+    const isEnforced = acceptsSchema && !JSON.stringify(schema).includes(":{}");
+    const text = isEnforced && isSmall ? prompt : describeFormat(prompt, format);
     if (text.length > MAX_PROMPT_CHARACTERS) return answer(null, "rejected");
     const body = JSON.stringify({
       contents: [{ role: "user", parts: [{ text }] }],
       generationConfig: {
         maxOutputTokens: Math.min(limits.maxOutputTokens, MAX_OUTPUT_TOKENS),
         responseMimeType: "application/json",
+        // Writing the guide needs more thought than finding facts.
+        thinkingConfig: { thinkingLevel: stage === "consolidate" ? "medium" : "low" },
         ...(isEnforced && { responseJsonSchema: schema }),
       },
     });
 
     const identifying = stage === "identify";
-    if (identifying) identificationEnd ??= performance.now() + 65_000;
+    // For the whole question, so a repeat cannot use up the run.
+    if (identifying) identificationEnd = performance.now() + IDENTIFY_MS;
     const remaining = () =>
       identifying ? identificationEnd! - performance.now() : Infinity;
     function expired(deadline: Activity["deadline"]) {
       notify?.({ type: "activity", operation: "deadline", deadline });
       return answer(null, "timeout");
     }
+    let stalled = false;
     for (let repeats = 0; ; repeats += 1) {
       if (signal.aborted) return expired("overall");
       if (remaining() <= 0) return expired("identify");
@@ -157,14 +178,13 @@ export function createGemini(
       const started = performance.now();
       const left = remaining();
       const controller = new AbortController();
-      const limitMs = identifying ? Math.ceil(Math.min(30_000, left)) : undefined;
-      const timer =
-        limitMs !== undefined ? setTimeout(() => controller.abort(), limitMs) : undefined;
+      const limitMs = Math.ceil(Math.min(TRY_MS[stage], left));
+      const timer = setTimeout(() => controller.abort(), limitMs);
       const requestSignal = AbortSignal.any([signal, controller.signal]);
       const timing: GeminiUsage["timings"][number] = { stage, status: 0, elapsedMs: 0 };
       usage.timings.push(timing);
       notify?.({ type: "activity", operation: "gemini", attempt: repeats + 1, limitMs });
-      let retryDelay = delayMs;
+      let retryDelay = delayMs * 3 ** repeats * (1 + Math.random() / 4);
       let status = 0;
       try {
         const response = await send(`${geminiUrl(model)}:generateContent`, {
@@ -178,51 +198,66 @@ export function createGemini(
         timing.status = status = response.status;
         const raw = await response.text();
         requestSignal.throwIfAborted();
-        if (response.ok) return readAnswer(JSON.parse(raw));
-        const retryAfter = response.headers.get("retry-after");
-        if (retryAfter) {
-          const delay = /^\d+$/.test(retryAfter)
-            ? Number(retryAfter) * 1000
-            : Date.parse(retryAfter) - Date.now();
-          if (Number.isFinite(delay)) retryDelay = Math.max(retryDelay, delay);
-        }
-        const failure = explainError(status, raw, isEnforced);
-        failedRequests.push(`Gemini HTTP ${status}`);
+        if (response.ok) return readAnswer(JSON.parse(raw), timing);
+        const asked = readDelay(response.headers.get("retry-after"), raw);
+        if (asked !== null) retryDelay = Math.max(retryDelay, asked);
+        const period = status === 429 ? readQuotaPeriod(raw) : null;
+        // Without a period or a pause, nothing says that a repeat could help.
+        const failure =
+          period === "minute" || (period === "unknown" && asked !== null)
+            ? null
+            : explainError(status, raw, isEnforced);
+        failedRequests.push(`Gemini HTTP ${status}${period ? ` (${period})` : ""}`);
+        if (period) timing.quota = period;
         if (failure === "schema-not-met") acceptsSchema = false;
         if (failure) return answer(null, failure);
       } catch {
         if (requestSignal.aborted) {
           timing.deadline = signal.aborted
             ? "overall"
-            : left <= 30_000
+            : left <= TRY_MS[stage]
               ? "identify"
               : "attempt";
-          return expired(timing.deadline);
+          // One repeat, because a stalled request says nothing about the next.
+          if (timing.deadline !== "attempt" || stalled) return expired(timing.deadline);
+          stalled = true;
+          failedRequests.push("Gemini attempt timed out");
+        } else {
+          failedRequests.push(status ? "Gemini answer unreadable" : "Gemini no answer");
+          // A second request after an answer could use up the quota for nothing.
+          if (status) return answer(null, "service-error");
         }
-        failedRequests.push(status ? "Gemini answer unreadable" : "Gemini no answer");
-        // A second request after an answer could use up the quota for nothing.
-        if (status) return answer(null, "service-error");
       } finally {
         clearTimeout(timer);
         timing.elapsedMs = Math.round(performance.now() - started);
       }
       if (
-        repeats ||
+        repeats + 1 >= TRIES ||
         retryDelay >= remaining() ||
-        retryDelay > 10_000 ||
+        retryDelay > LONGEST_DELAY_MS ||
         usage.attempts >= MAX_ATTEMPTS
       )
         return answer(null, "service-error");
-      notify?.({ type: "activity", operation: "backoff", status });
+      notify?.({
+        type: "activity",
+        operation: "backoff",
+        status,
+        limitMs: Math.round(retryDelay),
+      });
       await wait(retryDelay, signal);
     }
   }
 
-  function readAnswer(json: unknown): Answer {
+  function readAnswer(json: unknown, timing: GeminiUsage["timings"][number]): Answer {
     const response = responseSchema.parse(json);
     usage.model = response.modelVersion ?? usage.model;
     const reported = response.usageMetadata;
     if (reported) {
+      timing.tokens = {
+        input: reported.promptTokenCount,
+        output: reported.candidatesTokenCount,
+        thoughts: reported.thoughtsTokenCount,
+      };
       const { input, output, thoughts } = usage.tokens ?? {
         input: 0,
         output: 0,
@@ -260,6 +295,24 @@ const FAILURES: Record<string, Failure> = {
   SPII: "refused",
 };
 
+type QuotaPeriod = "minute" | "day" | "unknown";
+
+/** A limit per minute passes by itself. A limit per day does not. */
+function readQuotaPeriod(text: string): QuotaPeriod {
+  if (/per_?day|daily|quota_exceeded/i.test(text)) return "day";
+  return /per_?minute|per-minute|rate_limit_exceeded/i.test(text) ? "minute" : "unknown";
+}
+
+/** The pause that the service asks for, from its header or its error details. */
+function readDelay(header: string | null, text: string): number | null {
+  const inBody = /"retryDelay"\s*:\s*"(\d+(?:\.\d+)?)s"/.exec(text)?.[1];
+  const delays = [
+    header && /^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header ?? "") - Date.now(),
+    Number(inBody ?? NaN) * 1000,
+  ].filter((delay) => Number.isFinite(delay));
+  return delays.length > 0 ? Math.max(0, ...delays) : null;
+}
+
 /** Null for a fault that may pass. The text is only searched, never kept. */
 function explainError(status: number, text: string, hasSchema: boolean): Failure | null {
   if (status === 429 || status === 402) return "quota";
@@ -272,14 +325,14 @@ function explainError(status: number, text: string, hasSchema: boolean): Failure
   return status >= 500 || status === 408 ? null : "rejected";
 }
 
-function describeFormat(prompt: string, schema: unknown): string {
+function describeFormat(prompt: string, format: z.ZodType): string {
   return `${prompt}
 
 # JSON
 
-Return one JSON object that matches this JSON schema, and nothing else. Include every required field, also when its value is null or an empty list. Add no other field.
+Return one JSON object of the type Answer, and nothing else. Include every field, also when its value is null or an empty list. Only fields marked with "?" may be left out. Add no other field. Write it on one line, without indentation. An "id" has lowercase letters, digits and single hyphens. A "string" is never empty and never null.
 
-${JSON.stringify(schema)}`;
+${describeTypes(format)}`;
 }
 
 /** What Gemini documents for structured output. It ignores or rejects others. */
@@ -329,6 +382,42 @@ export function toGeminiSchema(format: z.ZodType): Schema {
     };
   };
   return convert(z.toJSONSchema(format)) as Schema;
+}
+
+/**
+ * Only the structure of a large format: its fields, lists and types. Allowed
+ * words and lengths are left out, and every answer is still checked for them.
+ */
+export function toStructure(format: z.ZodType): Schema {
+  const convert = (value: unknown): Schema => {
+    const { $ref, $defs, const: only, anyOf, oneOf, properties, items, ...rest } =
+      value as Schema;
+    if ($ref) return { $ref };
+    const choices = ((anyOf ?? oneOf ?? []) as Schema[]).map(convert);
+    const others = choices.filter(({ type }) => type !== "null");
+    // "string or null" as one type needs fewer states than two choices.
+    const isNullable =
+      others.length === 1 && choices.length === 2 && typeof others[0].type === "string";
+    return {
+      ...($defs !== undefined && { $defs: convertAll($defs) }),
+      ...(rest.type !== undefined && { type: rest.type }),
+      ...(only !== undefined && { enum: [only] }),
+      ...(Array.isArray(rest.enum) && { type: "string" }),
+      ...(properties !== undefined && {
+        properties: convertAll(properties),
+        required: rest.required,
+      }),
+      ...(items !== undefined && { items: convert(items) }),
+      ...(isNullable
+        ? { ...others[0], type: [others[0].type, "null"] }
+        : choices.length > 0 && { anyOf: choices }),
+    };
+  };
+  const convertAll = (fields: unknown) =>
+    Object.fromEntries(
+      Object.entries(fields as Schema).map(([key, child]) => [key, convert(child)]),
+    );
+  return convert(z.toJSONSchema(format, { reused: "ref" }));
 }
 
 function wait(milliseconds: number, signal: AbortSignal): Promise<void> {

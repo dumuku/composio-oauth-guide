@@ -21,6 +21,12 @@ const combined =
   /(?:\band\b|\bor\b|\/)\s*(?:create|modify|edit|update|remove|delete|write|send|publish|archive|share|invite|approve|post|upload|change)\b/i;
 const policy =
   /\b(?:admin(?:istrator)?s?|organization policy|tenant policy)\b/i;
+const registers =
+  /\b(?:register|creat\w*|add|configur\w*|enter|set up)\b.{0,60}\b(?:apps?|applications?|integrations?|clients?|redirect ur[il]s?)\b/i;
+const noApproval =
+  /\b(?:no|without|not?\s+(?:need|require|subject)\w*|n['’]t\s+(?:need|require)|not required|never)\b.{0,60}\b(?:approv\w*|review\w*|verification)\b|\b(?:approv\w*|review|verification)\b.{0,40}\b(?:not|n['’]t)\s+(?:be\s+)?(?:required|needed|necessary)\b/i;
+const foundNothing =
+  /\b(?:no|not|never|n['’]t|none)\b.{0,50}\b(?:publish\w*|stat(?:e|es|ed)|document\w*|mention\w*|specif\w*|found|listed|numeric\w*|cited|given)\b/i;
 const listing = /\b(?:marketplace|directory|public listing|app store)\b/i;
 const safeConfig =
   "Enter credentials yourself in the trusted configuration form. Keep secrets out of chat, logs and agent instructions.";
@@ -186,7 +192,7 @@ export function reviewProblems(
       problems.push(
         "steps." +
           i +
-          ": use the actual interface or null. Keep reference pages in evidence.",
+          ": set location.url to the actual interface or to null, and keep location.label. Reference pages belong in evidence.",
       );
   }
   for (const [i, a] of g.scenarios.entries()) {
@@ -229,6 +235,27 @@ export function reviewGenerated(g: GuideDraft, evidence: EvidenceIndex) {
       );
     }
   };
+  // "Nobody has to approve" is a claim of its own. It needs a page that says so.
+  const checkNoWait = (
+    part: Partial<GuideDraft["scenarios"][number]["facts"]>,
+    isOwnAccount: boolean,
+  ) => {
+    if (evidence.size === 0) return;
+    for (const key of ["internalWaitDays", "externalWaitDays"] as const) {
+      const t = part[key];
+      if (!t || t.label !== "documented" || t.max !== 0) continue;
+      // "Nothing is published" is a gap. It never means that there is no wait.
+      const isSilent = foundNothing.test(t.basis);
+      if (!isSilent && citedTexts(g, t.refs, evidence).some((text) => noApproval.test(text))) continue;
+      if (isOwnAccount) {
+        t.label = "estimated";
+        t.basis = "This assumes an account of your own, so nobody else has to approve.";
+        continue;
+      }
+      unresolved(t, "No page that was opened says that this needs no approval.");
+      if (part.approval === "ordinary-consent") part.approval = "unknown";
+    }
+  };
   const checkBlocker = (
     b: GuideDraft["scenarios"][number]["facts"]["primaryBlocker"] | undefined,
   ) => {
@@ -255,6 +282,7 @@ export function reviewGenerated(g: GuideDraft, evidence: EvidenceIndex) {
     for (const part of [a.facts, ...a.exceptions.map((x) => x.facts)]) {
       checkedWait(part.externalWaitDays);
       checkedWait(part.internalWaitDays);
+      checkNoWait(part, a.audience === "personal");
       checkBlocker(part.primaryBlocker);
       if (hasPolicy && part.internalWaitDays?.max === 0) {
         unresolved(part.internalWaitDays, checkPolicy);
@@ -317,7 +345,7 @@ export function reviewGenerated(g: GuideDraft, evidence: EvidenceIndex) {
     const texts = citedTexts(g, ids, evidence);
     const unsupported =
       evidence.size > 0 &&
-      c.scopes.some(({ id }) => !texts.some((t) => hasScope(t, id)));
+      c.scopes.some(({ id }) => !texts.some((t) => namesScope(t, id)));
     if (!bundled && !unsupported) continue;
     const reason = bundled
       ? "“" +
@@ -346,7 +374,17 @@ export function reviewGenerated(g: GuideDraft, evidence: EvidenceIndex) {
     const { location } = step;
     if (location.url) {
       const role = linkRole(location.url, location.label, g);
-      if (role === "unsafe") {
+      if (
+        role === "unsafe" &&
+        registers.test(step.title + " " + step.action) &&
+        !/connect|consent|authoriz/i.test(step.title)
+      ) {
+        // Only the link is wrong. The instructions are about the app itself.
+        location.url = null;
+        warn(
+          "Open the named console directly. Its link could not be confirmed.",
+        );
+      } else if (role === "unsafe") {
         location.url = null;
         location.label = "Composio · Connect account";
         step.action = consent;
@@ -477,6 +515,15 @@ export function reviewGenerated(g: GuideDraft, evidence: EvidenceIndex) {
   g.metadata.warnings = [...warnings];
   g.metadata.quality = warnings.size ? "partial" : "complete";
 }
+/** An ordinary word such as "projects" is only a permission next to the word "scope". */
+function namesScope(text: string, id: string) {
+  if (!hasScope(text, id)) return false;
+  if (/[^a-z]/i.test(id)) return true;
+  return [...text.matchAll(/\bscopes?\b/gi)].some(({ index }) =>
+    hasScope(text.slice(Math.max(0, index - 300), index + 300), id),
+  );
+}
+
 function hasScope(text: string, id: string) {
   const escaped = id.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, "\\$&");
   return new RegExp(

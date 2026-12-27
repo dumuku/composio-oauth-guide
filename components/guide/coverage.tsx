@@ -123,7 +123,10 @@ export function CoverageList({
 
 /** A missing ready-made tool costs extra work, but rules nothing out. */
 function ToolNote({ capability: { action } }: { capability: Capability }) {
+  const guide = useGuide();
   if (action.kind === "native") return null;
+  // The proxy works through a connected toolkit. The reason above says so.
+  if (guide.composio.toolkit.status === "missing") return null;
   return (
     <p className="mt-1.5 text-sm">
       {action.kind === "proxy"

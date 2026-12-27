@@ -58,17 +58,20 @@ This also works while `GEMINI_RESEARCH_ENABLED` is `false`. It only reads: a tab
 3. When it is finished, the terminal shows one line that starts with `Research run:`.
 4. Set `GEMINI_RESEARCH_ENABLED=false` and restart. Saved guides keep working.
 
-A run ends after 280 seconds at the latest. It makes at most 4 requests to Gemini, 12 searches and 15 page reads, which is up to 15 Tavily credits. A visitor can start 5 runs in 24 hours, and failed runs count.
+A run ends after 280 seconds at the latest. It asks Gemini at most 4 questions: identify, investigate, write and, if the checks find a problem, one correction. A normal run needs 3. Searches and page reads stay within 12 and 15, which is up to 15 Tavily credits. A visitor can start 5 runs in 24 hours, and failed runs count.
+
+**Retries.** Only a busy service (HTTP 408, 429 or 5xx) or a stalled answer is tried again: up to 3 tries per question and 8 requests per run. The wait grows with a random part, and a wait that Google asks for is respected up to 30 seconds. A used-up daily quota, a refused key and an invalid request stop at once. No retry extends the 280 seconds.
 
 ## If it stops
 
 | Message | Meaning |
 |---|---|
 | The research services are at their limit | Gemini or Tavily refused because of a quota. `problems` in the log line says which one. |
+| The research service was temporarily unavailable | A service stayed busy after the retries, or did not answer in time. This says nothing about the app and is never stored as an answer. |
 | A research service refused our request | A key, the project or the model is not accepted. Run the check again. |
 | We could not open the documentation | Tavily found pages but could not read one. Nothing is concluded from that. |
 | The result was not good enough to publish | The answer failed our checks even after the one correction. |
-| We could not confirm whether this app offers OAuth | An honest open answer. The same name gets it again for 7 days. |
+| We could not confirm whether this app offers OAuth | An honest open answer. With Supabase, the same name gets it again for 7 days. The hosted app does not keep it, so a later try starts fresh. |
 
 ## What to write down
 

@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import { libraryApps } from "./guides";
 import { type AppEntry, type AppQuery, findApp, readQuery } from "./match";
 import { createAppId, prepareGuide } from "./publish";
@@ -32,6 +31,8 @@ export type LiveConfig = {
   /** Makes the stored hash of a visitor useless to anybody else. */
   visitorKey: string;
   readFacts: (names: string[], signal?: AbortSignal) => Promise<ComposioFacts>;
+  /** Ends a run early, for example because its connection is gone. */
+  signal?: AbortSignal;
   /** Gets a summary of each run without names, answers or page content. */
   report?: (summary: object) => void;
 } & (
@@ -81,6 +82,7 @@ const FAILURES: Partial<
   "spending-blocked": "blocked",
   timeout: "timeout",
   "service-error": "service",
+  "attempt-limit": "service",
   rejected: "setup",
   unauthorized: "setup",
   quota: "quota",
@@ -151,7 +153,7 @@ export async function research(
   }
 
   const { value: query } = found.query;
-  const run = await store.startRun(query, hash(visitor, config.visitorKey), {
+  const run = await store.startRun(query, await hash(visitor, config.visitorKey), {
     ...RUN_LIMITS,
     // Leaves time to save after the last answer.
     staleAfterSeconds: Math.ceil(timeoutMs / 1000) + 30,
@@ -191,7 +193,12 @@ export async function research(
   }
   record.elapsedMs = Math.round(performance.now() - start);
   config.report?.(summarize(record));
-  await store.finishRun(run.runId, record);
+  try {
+    await store.finishRun(run.runId, record);
+  } catch {
+    // The guide is saved already. Losing the record must not hide it.
+    console.error("The record of a research run could not be saved");
+  }
   return record.result;
 }
 
@@ -203,7 +210,10 @@ async function runResearch(
   onProgress: (progress: Progress) => void,
 ): Promise<ResearchResult> {
   const { store, timeoutMs } = config;
-  const signal = AbortSignal.timeout(timeoutMs);
+  const signal = AbortSignal.any([
+    AbortSignal.timeout(timeoutMs),
+    ...(config.signal ? [config.signal] : []),
+  ]);
   const library = [...libraryApps, ...(await store.listApps())];
   let stage: Stage = "identify";
   const researcher = openResearcher(
@@ -225,6 +235,11 @@ async function runResearch(
       return config.readFacts(names, signal);
     },
     ...researcher,
+    review({ draft, app, pages, facts }) {
+      const id = createAppId(app.name) || createAppId(app.domain);
+      const checked = prepareGuide({ draft, app: { ...app, id }, pages, facts, evidence });
+      return checked.isUsable ? [] : checked.problems;
+    },
     findExisting: (app) => findSameApp(app, library),
     onProgress(progress) {
       if (progress.type === "stage") stage = progress.stage;
@@ -258,7 +273,6 @@ async function runResearch(
           continue;
         }
         const { guide } = prepared;
-        if (signal.aborted) return { kind: "failed", reason: "timeout" };
         onProgress({ type: "activity", operation: "save" });
         if (await store.saveGuide(guide)) {
           const isPartial = guide.metadata.quality === "partial";
@@ -388,8 +402,14 @@ function findSameApp(
   return isSameSite ? id : null;
 }
 
-function hash(value: string, key: string): string {
-  return createHmac("sha256", key).update(value).digest("hex");
+/** Works in Node.js and in a Worker, which has no other cryptography. */
+async function hash(value: string, key: string): Promise<string> {
+  const { subtle } = crypto;
+  const encode = (text: string) => new TextEncoder().encode(text);
+  const algorithm = { name: "HMAC", hash: "SHA-256" };
+  const secret = await subtle.importKey("raw", encode(key), algorithm, false, ["sign"]);
+  const signature = new Uint8Array(await subtle.sign("HMAC", secret, encode(value)));
+  return [...signature].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function removeUrls(problem: string): string {

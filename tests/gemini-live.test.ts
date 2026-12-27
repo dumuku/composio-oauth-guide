@@ -286,7 +286,7 @@ describe("faults", () => {
     [403, {}, "setup", 1],
     [400, { error: { message: "API key not valid", status: "INVALID_ARGUMENT" } }, "setup", 1],
     [404, {}, "setup", 1],
-    [503, {}, "service", 2],
+    [503, {}, "service", 3],
   ])("Gemini's status %s is not repeated without end", async (code, body, reason, attempts) => {
     const gemini = Array.from({ length: 5 }, () => status(code, body));
     const { run, count, reports, store } = start(createProviders({ gemini }));
@@ -322,7 +322,13 @@ describe("faults", () => {
   });
 
   test("two equal requests at once lead to one run", async () => {
-    const { run, count } = start();
+    const providers = createProviders();
+    // A real provider never answers before the second request has arrived.
+    const send: typeof fetch = async (...request) => {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return providers.send(...request);
+    };
+    const { run, count } = start({ ...providers, send });
     const results = await Promise.all([run("Sample Notes"), run("sample  notes")]);
     expect(results).toContainEqual(failed("running"));
     expect(count("googleapis")).toBe(3);
@@ -362,18 +368,19 @@ describe("the one correction", () => {
     expect(configs.map((keys) => keys.includes("responseJsonSchema"))).toEqual([
       true, false, false, false,
     ]);
-    expect(JSON.stringify(sent.at(-1)?.body)).toContain("matches this JSON schema");
+    expect(JSON.stringify(sent.at(-1)?.body)).toContain("type Answer");
   });
 
-  test("the small formats are enforced, the large one is explained", async () => {
+  test("the small formats are enforced, the large one is also explained", async () => {
     const { run, sent } = start();
     await run("Sample Notes");
     const requests = sent.filter(({ host }) => host.includes("googleapis"));
     const isEnforced = requests.map(({ body }) =>
       JSON.stringify(body.generationConfig).includes("responseJsonSchema"),
     );
-    expect(isEnforced).toEqual([true, true, false]);
-    expect(JSON.stringify(requests[2].body)).toContain("matches this JSON schema");
+    expect(isEnforced).toEqual([true, true, true]);
+    expect(JSON.stringify(requests[1].body)).not.toContain("type Answer");
+    expect(JSON.stringify(requests[2].body)).toContain("type Answer");
   });
 
   test("an answer that was cut short is not used", async () => {

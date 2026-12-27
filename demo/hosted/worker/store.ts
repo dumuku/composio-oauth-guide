@@ -27,7 +27,9 @@ export function storage(db:any):Store{
    return {status:exists?"running":"too-many"};
   },
   async finishRun(id,r){
-   const receipt={outcome:r.result?.kind,reason:r.result?.kind==="failed"?r.result.reason:undefined,requests:r.requests,searches:r.searches,pageReads:r.pageReads,elapsed:r.elapsedMs,credits:r.diagnostics?.searchCredits,stage:r.diagnostics?.lastStage,timings:r.diagnostics?.timings,flags:r.problems.length};
+   const receipt={outcome:r.result?.kind,reason:r.result?.kind==="failed"?r.result.reason:undefined,requests:r.requests,searches:r.searches,pageReads:r.pageReads,elapsed:r.elapsedMs,credits:r.diagnostics?.searchCredits,stage:r.diagnostics?.lastStage,timings:r.diagnostics?.timings,tokens:[r.diagnostics?.inputTokens,r.diagnostics?.outputTokens,r.diagnostics?.thoughtTokens],pagesFailed:r.diagnostics?.pagesFailed,openPoints:r.diagnostics?.openPoints,flags:r.problems.length,
+    // Codes and names of rules only. No app, no answer and no page text.
+    causes:r.problems.slice(0,8).map(p=>p.replace(/https?:\/\/\S+/g,"[url]").slice(0,90))};
    await stmt("UPDATE runs SET finished=?,receipt=? WHERE id=?",Date.now(),JSON.stringify(receipt),id).run();
    await stmt("DELETE FROM runs WHERE started<?",Date.now()-48*3600000).run();
   },

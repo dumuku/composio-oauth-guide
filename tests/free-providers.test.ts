@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import type { z } from "zod";
 import { researchOutputSchema } from "@/lib/research/output";
 import { toGeminiSchema } from "@/lib/research/gemini";
-import { cleanPublicUrl, createRetriever, shorten } from "@/lib/research/tavily";
+import { chooseExcerpts } from "@/lib/research/excerpts";
+import { cleanPublicUrl, createRetriever } from "@/lib/research/tavily";
 import type { Diagnostics } from "@/lib/store/store";
 import { createSupabaseStore } from "@/lib/store/supabase";
 import { createProviders, PAGE } from "./fixtures/free-providers";
@@ -77,7 +78,8 @@ describe("the evidence", () => {
       }),
     );
     const { evidence } = await run();
-    expect(evidence.match(/<\/page>/g)).toHaveLength(3);
+    // The pages are equal, so their text is sent once.
+    expect(evidence.match(/<\/page>/g)).toHaveLength(1);
     expect(evidence).not.toMatch(/<\/evidence>|<app>/);
   });
 
@@ -101,7 +103,9 @@ describe("the evidence", () => {
   test("a long page keeps the parts about access", () => {
     const filler = Array.from({ length: 60 }, (_, index) => `Part ${index}. ${"word ".repeat(150)}`);
     filler[40] = `The scope notes:read needs approval. ${"scope ".repeat(20)}`;
-    const text = shorten(filler.join("\n\n"), 6_000);
+    const url = "https://notes.example/scopes";
+    const pages = [{ url, text: filler.join("\n\n") }];
+    const text = chooseExcerpts(pages, { total: 6_000, perPage: 6_000 }).get(url) ?? "";
     expect(text.length).toBeLessThanOrEqual(6_000);
     expect(text).toContain("Part 0.");
     expect(text).toContain("notes:read");

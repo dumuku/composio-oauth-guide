@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { Lookup, ResearchResult } from "@/lib/research-events";
+import type { Lookup, ResearchResult, Starter } from "@/lib/research-events";
 import { readRun, type Entry, clock } from "./research-stream";
-import { Activity, Running, Timeout } from "./research-progress";
+import { Activity, Established, Running, Timeout } from "./research-progress";
 import type { AppQuery } from "@/lib/match";
 import {
   AlertIcon,
@@ -78,13 +78,23 @@ export function LiveResearch({
   const limit = useRef(0);
   const alreadyStarted = useRef(false);
   const [check, setCheck] = useState("");
+  const [plan, setPlan] = useState<Starter | null>(null);
+  const quick = plan && <QuickSetup plan={plan} domain={query.kind === "domain"} />;
   useEffect(() => {
+    const controller = new AbortController();
     const active = generation;
     const id = ++active.current;
     lookUp(query.value).then((found) => {
       if (id !== generation.current) return;
       if (!found) return setState({ status: "offline" });
       if (found.status === "match") return onOpen(found.id);
+      if (found.status === "miss") {
+        fetch(`${ADDRESS}?starter=1&app=${encodeURIComponent(query.value)}`, {
+          signal: controller.signal,
+        }).then(r => r.ok ? r.json() : null)
+          .then(data => { if (!controller.signal.aborted && data?.url) setPlan(data); })
+          .catch(() => {});
+      }
       limit.current =
         found.status === "miss" && found.canResearch ? (found.timeoutMs ?? 0) : 0;
       if (limit.current && startsNow && !alreadyStarted.current) {
@@ -95,6 +105,7 @@ export function LiveResearch({
     });
     return () => {
       active.current++;
+      controller.abort();
     };
     // A new query mounts a new instance.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -162,22 +173,23 @@ export function LiveResearch({
           Research limit {clock(state.limit)} · AI-generated, unverified
         </p>
         <p className="mt-2 text-muted">
-          Enter public app names or domains only. We share them with search and AI
-          services.
+          For adult developers. Enter public app names or domains only. We share them with Tavily and Google AI
+          services. Guides are public. Keep this tab open during research.
         </p>
         <Button onClick={start}>Research OAuth setup</Button>
+        {quick}
       </>
     ) : (
-      <SwitchedOff />
+      <><SwitchedOff />{quick}</>
     );
   if (state.status === "running")
     return (
-      <Running
+      <><Running
         entries={state.entries}
         start={state.start}
         contact={state.contact}
         limit={limit.current}
-      />
+      />{quick}</>
     );
   if (state.status !== "done") return null;
   const { result, entries, elapsed } = state;
@@ -203,6 +215,8 @@ export function LiveResearch({
       ) : (
         <Result result={result} name={query.value} onChoose={onChoose} />
       )}
+      {!unknown && failed && <Established entries={entries} />}
+      {(unknown || failed || result?.kind === "unclear") && quick}
       <Activity
         entries={entries}
         domain={query.kind === "domain" &&
@@ -213,7 +227,11 @@ export function LiveResearch({
         <>
           <Button onClick={start}>Retry research</Button>
           <p className="mt-1 text-xs text-muted">
-            Starts a new run and counts toward your daily limit.
+            Starts a new run from the beginning and uses one more of your 5 runs per 24
+            hours.
+            {/* Without a stage, the server refused before it counted a run. */}
+            {entries.some(({ event }) => event.type === "stage") &&
+              " The run that just ended counts too."}
           </p>
         </>
       )}
@@ -228,10 +246,37 @@ export function LiveResearch({
   );
 }
 
+function QuickSetup({ plan, domain }: { plan: Starter; domain: boolean }) {
+  return (
+    <section className="mt-4 rounded-xl border border-slate-200 bg-white p-4 text-sm text-ink [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-base font-semibold">{plan.name} · Quick setup</h3>
+        <a href={plan.url} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+          Composio docs <ExternalIcon className="inline size-3.5" />
+        </a>
+      </div>
+      {domain && <p className="mt-1 text-muted">Possible name match. Confirm the toolkit belongs to your app.</p>}
+      <p className="mt-2 font-medium">{plan.managed
+        ? "Managed OAuth is available. Check scope coverage first."
+        : "Composio lists OAuth 2.0 without managed credentials."}</p>
+      <ol className="mt-2 list-decimal space-y-1.5 pl-5">
+        <li>{plan.managed
+          ? "Compare your action’s required scopes with the managed configuration. If covered, skip app registration. Otherwise, use your own OAuth app."
+          : "Create a custom auth configuration in Composio. Register your OAuth app with the provider using Composio’s exact redirect URL. Enter credentials only in the auth configuration."}</li>
+        <li>Connect a test account and review the permissions before granting access.</li>
+        <li>{plan.action
+          ? <>Check the inputs for <code className="font-medium">{plan.action}</code>. If in scope, run it on test data and compare the result with {plan.name}.</>
+          : "Test a permitted read action and compare the result with the app."}</li>
+      </ol>
+      <p className="mt-2 text-muted">Toolkit summary only. Exact scopes, admin approval and review times are unconfirmed.</p>
+    </section>
+  );
+}
+
 function SwitchedOff() {
   return (
     <p className="mt-1">
-      Live research is switched off here. Check{" "}
+      Live research is unavailable in this location or the service is offline. Check{" "}
       <a
         href="https://docs.composio.dev/toolkits/managed-auth"
         className="text-accent underline underline-offset-2"
@@ -288,8 +333,8 @@ const FAILURES: Record<
   },
   "too-many": {
     title: "Too many requests right now",
-    text: "Wait a few minutes, then try again. There is also a limit per day.",
-    canRetry: true,
+    text: "Your research allowance is used up, or the demo is busy. It allows 5 runs per visitor in 24 hours, and a limited number at once and in total. Previously generated guides remain available.",
+    canRetry: false,
   },
   running: {
     title: "Research already in progress",
@@ -302,13 +347,13 @@ const FAILURES: Record<
     canRetry: true,
   },
   service: {
-    title: "The research service did not answer",
-    text: "No guide was saved. This often passes after a few minutes.",
+    title: "The research service was temporarily unavailable",
+    text: "A service that this research needs did not answer in time, so no guide was saved. This says nothing about the app. It often passes after a few minutes.",
     canRetry: true,
   },
   quota: {
     title: "The research services are at their limit",
-    text: "No guide was saved. Wait for the research quota to reset before starting a new run. Saved guides remain available.",
+    text: "A free limit of a research service is used up, so no guide was saved. Some limits pass within minutes. Others return the next day or month. This says nothing about the app, and saved guides remain available.",
     canRetry: false,
   },
   setup: {

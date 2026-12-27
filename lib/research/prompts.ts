@@ -103,14 +103,15 @@ ${input.facts}
 
 ${"evidence" in web ? NO_WEB : `${describeTools(web)} Begin with the provider's pages on registering an app, on scopes and on review.`} Do not list every scope or endpoint.
 
-1. **Capabilities.** Two or three common actions of an AI agent that need clearly different permissions. Mix reading and changing data if the app allows both. For each: the exact scopes, whether a user, a bot or the app itself holds them, restrictions, and the Composio action from the facts above that performs it. If none fits, give the provider's documented endpoint.
+1. **Capabilities.** Two or three common actions of an AI agent that need clearly different permissions. Mix reading and changing data if the app allows both. For each: the smallest set of exact scopes that it needs, whether a user, a bot or the app itself holds them, restrictions, and the Composio action from the facts above that performs it. If none fits, give the provider's documented endpoint.
 2. **Registration.** Where to register an app, what to enter, and which account, role or paid plan is needed first.
-3. **Approval.** Who must approve what, separately for three audiences: the developer's own account, one organization, and customers outside it. What they ask for, and what can go on in the meantime.
+3. **Approval.** Who must approve what, separately for three audiences: the developer's own account, one organization, and customers outside it. What they ask for, and what can go on in the meantime. Also who may use the API and for what: limits in the provider's API terms on AI applications, on platforms in between and on account types.
 4. **Waiting times.** Only what an official source states. If none does, report that no time is published.
 5. **Managed route.** Whether the scopes that Composio's own app requests include those of each capability. The notes in the facts may name the default scopes. If nothing says so, it is uncertain.
 6. **Validation.** For EACH action find a test using the same permissions, a known test object, expected fields or effects and a specific way to diagnose denial.
 7. **Blockers.** What stops developers, who can resolve it, and what to do next.
-8. **Provenance.** Associate each requirement with a source, section and condition. Check initial visibility for personal tests. Distinguish selected tenants, broad distribution, optional marketplace listing and customer admin restrictions. Record conflicts. For a published approval range retain a short exact supporting sentence with its units. Distinguish initial reply from approval.
+8. **Gaps.** For each of the topics 2 to 7, give at least one finding, or name in "gaps" what the evidence does not say. Registration needs separate findings on the place, on what to enter and on who may do it. Approval needs separate findings on when it starts, on what to submit and on who decides. Ten to fifteen findings are usual. Include concrete details, such as the name of a page or field, a plan, a limit or a lifetime.
+9. **Provenance.** Associate each requirement with a source, section and condition. Check initial visibility for personal tests. Distinguish selected tenants, broad distribution, optional marketplace listing and customer admin restrictions. Record conflicts. For a published approval range retain a short exact supporting sentence with its units. Distinguish initial reply from approval.
 
 # Evidence
 
@@ -158,14 +159,20 @@ ${input.pages}
 - One operation per capability. Use a single matching tool or endpoint. Separate changing an existing object from creating one. Do not infer read access from write or infer a grant from defaults.
 - Shared instructions must say "selected permissions" instead of listing example scopes. Bind special instructions to one capability. Explain conditions for redirect restrictions.
 - Check initial distribution before consent for every audience. State when tenant policy can intervene and who approves. Distinguish access from listing. Mark disputed rules uncertain with a next step. For positive waits use only the exact short approval-duration sentence as basis with a provider citation. No first-response estimates, calendar conversions or invented bounds.
-- Give each supported operation its own validation step with appliesTo.capabilities containing its single ID, naming the exact tool or endpoint. Require a known fixture, expected object or changed field and access check. Avoid extra permissions for tests. Never rely on an identity check for unrelated operations. For mutations require explicit consent and disposable test data. Include recovery and cleanup.
-- Link directly to a verified interface only. Label documentation as a reference. Set location.url to null when unsure. Never give authorization or token endpoints as destinations. Start consent from a connection link for that user.
+- Give each supported operation its own validation step with appliesTo.capabilities containing its single ID, naming the exact tool or endpoint. Require a known fixture, expected object or changed field and access check. Avoid extra permissions for tests. Never rely on an identity check for unrelated operations. For mutations require explicit consent and disposable test data. Never add a second operation, such as deleting the test data. Its owner decides about that.
+- A limit in the provider's terms on AI applications, on platforms in between or on who may use the API is a blocker of its own. Quote it with its source, and send the reader to the provider for a decision.
+- Lose no usable fact. Go through the notes one by one. Each finding about an account, role, plan or security setting needed first belongs in "prerequisites". Each finding about a form field, a choice that cannot be changed later, an address, an allowlist, a token lifetime or an account condition belongs in the action or recovery of the step where the developer needs it.
+- The route with an own app has two setup steps, in this order. First, register the app with the provider: copy the exact redirect URI from Composio, open the place of registration, fill in every field that the notes name, and save the client ID and secret. Second, create an auth configuration in Composio with that client ID, that secret and the selected permissions. No step may need something that a later step creates.
+- If the notes give several permissions of which any one is enough, list only the narrowest one and name the others as alternatives in the text. List a permission only for the kind of token that the matching Composio action uses.
+- For every audience, each route needs a setup step, a step in which the user connects an account and consents, and a validation step. If managed OAuth is available, its setup step creates an auth configuration in Composio with Composio's own app.
+- "documented" needs the ID of a source in "refs". Without one, the label is "uncertain", or "unknown" for a time.
+- Link directly to a verified interface only. Label documentation as a reference. Set location.url to null when unsure, and still name the place in location.label. Never give authorization or token endpoints as destinations. Start consent from a connection link for that user.
 - A human enters credentials directly in the trusted form and grants consent. An agent may prepare non-sensitive instructions, never gather, read, paste or retain secrets.
 
 # Writing
 
 - Use plain, short sentences.
-- Make each step concrete: where to go, what to do, what should happen, and what to do if it does not.
+- Make each step concrete: where to go, what to do, what should happen, and what to do if it does not. The registration step names every button, field and choice that the notes give.
 - Say what an agent can prepare and where a person must take over, such as signing in, accepting terms or giving consent.
 - Never ask for or include credentials. Tell the developer to copy the exact redirect URI from their own Composio configuration.
 
@@ -193,4 +200,48 @@ ${answer}
 <problems>
 ${problems.map((problem) => `- ${problem}`).join("\n")}
 </problems>`;
+}
+
+/** The same correction for a guide, limited to the parts that failed. */
+export function writePatchPrompt(input: {
+  app: string;
+  findings: string;
+  facts: string;
+  parts: Record<string, unknown>;
+  problems: string[];
+  capabilities: string[];
+  sources: string[];
+  types: string;
+}): string {
+  return `An automatic check found problems in a guide on setting up OAuth for ${input.app}. Return only the values that must change.
+
+${DATA_RULE}
+
+<notes>
+${input.findings}
+</notes>
+
+<composio_facts>
+${input.facts}
+</composio_facts>
+
+<parts>
+${JSON.stringify(input.parts)}
+</parts>
+
+<problems>
+${input.problems.map((problem) => `- ${problem}`).join("\n")}
+</problems>
+
+# How to work
+
+- Solve every problem and change nothing else. Use only the notes and facts above.
+- If a problem comes from missing evidence, mark the point as uncertain instead of filling the gap.
+- "path" is a path in the guide, such as steps.3.check or steps.3. To add an item to a list, use the number after its last item.
+- "value" is the complete new value at this path, in the format below.
+- IDs of capabilities: ${input.capabilities.join(", ")}. IDs of sources: ${input.sources.join(", ")}.
+
+# Format of the guide
+
+${input.types}`;
 }

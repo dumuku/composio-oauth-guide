@@ -1,5 +1,6 @@
 import { isPublicDomain } from "../match";
 import { normalizeUrl } from "./check";
+import { chooseExcerpts, cleanPage, isTranslation, withoutLanguage } from "./excerpts";
 import {
   type Failure,
   type Notify,
@@ -16,17 +17,20 @@ import {
 
 const BASE_URL = "https://api.tavily.com";
 const CALL_TIMEOUT_MS = 30_000;
-/** Seconds that Tavily may spend on one group of pages. */
-const EXTRACT_TIMEOUT = 20;
+/**
+ * Seconds that Tavily may spend on one group of pages. Pages that arrived by
+ * then are returned, so one slow page no longer holds up the others for long.
+ */
+const EXTRACT_TIMEOUT = 10;
 const RESULTS_PER_SEARCH = 6;
-/** Small groups, so that little is wasted when the quota runs out. */
-const SEARCHES_AT_ONCE = 3;
 const PAGES_AT_ONCE = 5;
 const READS = { identify: 3, investigate: 9 };
 
-/** Even with only 2 characters per token, a page stays within its limit. */
-const MAX_PAGE_CHARACTERS = GUIDE_LIMITS.maxTokensPerPage * 2;
-const MAX_EVIDENCE_CHARACTERS = { identify: 60_000, investigate: 240_000 };
+/** In characters. Far below the limit per page, because most text is not needed. */
+const EXCERPTS = {
+  identify: { total: 14_000, perPage: 6_000 },
+  investigate: { total: 45_000, perPage: 11_000 },
+};
 const MAX_SNIPPET_CHARACTERS = 400;
 /** Shorter texts are error pages, cookie notices or empty shells. */
 const MIN_PAGE_CHARACTERS = 200;
@@ -74,6 +78,7 @@ export function createRetriever(apiKey: string, send: typeof fetch): Retriever {
   const failedRequests: string[] = [];
   let searches = 0;
   let credits: number | null = 0;
+  let isLimited = false;
 
   /** Returns null if this call failed but the next one may still work. */
   async function call(
@@ -107,8 +112,9 @@ export function createRetriever(apiKey: string, send: typeof fetch): Retriever {
     }
     failedRequests.push(`Tavily ${path} ${status ? `HTTP ${status}` : "no answer"}`);
     if (status === 401 || status === 403) throw new Stop("unauthorized");
-    // 432 and 433 are Tavily's own codes for a used-up plan.
-    if ([402, 429, 432, 433].includes(status)) throw new Stop("quota");
+    // 432 and 433 are Tavily's own codes for a used-up plan. Other calls of the
+    // same group may have worked, so the caller decides what this means.
+    if ([402, 429, 432, 433].includes(status)) isLimited = true;
     return null;
   }
 
@@ -155,7 +161,7 @@ export function createRetriever(apiKey: string, send: typeof fetch): Retriever {
   }
 
   async function read(urls: string[], signal: AbortSignal, onPage: (page: Page) => void) {
-    for (const url of urls) requested.add(normalizeUrl(url));
+    for (const url of urls) requested.add(withoutLanguage(normalizeUrl(url)));
     const data = await call(
       "/extract",
       {
@@ -175,7 +181,7 @@ export function createRetriever(apiKey: string, send: typeof fetch): Retriever {
       const key = normalizeUrl(url);
       // Text for an address that nobody asked for is not used.
       const found = items.find((item) => normalizeUrl(String(item?.url)) === key);
-      const text = typeof found?.raw_content === "string" ? found.raw_content.trim() : "";
+      const text = typeof found?.raw_content === "string" ? cleanPage(found.raw_content) : "";
       if (!isUsable(text)) {
         failedUrls.push(url);
         continue;
@@ -203,34 +209,45 @@ export function createRetriever(apiKey: string, send: typeof fetch): Retriever {
             ),
           };
     const found: Result[][] = [];
-    const queries = writeSearches(request).slice(0, GUIDE_LIMITS.maxSearches - searches);
-    let answered = 0;
-    for (const group of chunk(queries, SEARCHES_AT_ONCE)) {
-      if (signal.aborted) throw new Stop("timeout");
-      searches += group.length;
+    const sisters = [...results.values()]
+      .map(({ url }) => url)
+      .filter(
+        (url) =>
+          request.stage === "investigate" &&
+          isOfBrand(url, request.domain) &&
+          ABOUT_ACCESS.test(new URL(url).hostname),
+      );
+    const queries = writeSearches(request, sisters).slice(
+      0,
+      GUIDE_LIMITS.maxSearches - searches,
+    );
+    if (signal.aborted) throw new Stop("timeout");
+    if (queries.length > 0) {
+      searches += queries.length;
       notify?.({ type: "activity", operation: "search", searches });
       const answers = await Promise.all(
-        group.map((query) => search(query, signal, onPage)),
+        queries.map((query) => search(query, signal, onPage)),
       );
-      for (const answer of answers) {
-        if (!answer) continue;
-        answered += 1;
-        found.push(answer);
-      }
+      found.push(...answers.filter((answer) => answer !== null));
+      // A guide from less than half of the evidence would be stored for everybody.
+      if (found.length < queries.length / 2) throw new Stop(isLimited ? "quota" : "service-error");
     }
-    if (queries.length > 0 && answered === 0) throw new Stop("service-error");
 
     const candidates = choosePages(request, found).filter(
-      (url) => !requested.has(normalizeUrl(url)),
+      (url) => !requested.has(withoutLanguage(normalizeUrl(url))),
     );
     const chosen = candidates.slice(
       0,
       Math.min(READS[request.stage], GUIDE_LIMITS.maxPageReads - requested.size),
     );
-    for (const group of chunk(chosen, PAGES_AT_ONCE)) {
-      if (signal.aborted) throw new Stop("timeout");
+    if (signal.aborted) throw new Stop("timeout");
+    const before = pages.length;
+    if (chosen.length > 0) {
       notify?.({ type: "activity", operation: "extract" });
-      await read(group, signal, onPage);
+      await Promise.all(
+        chunk(chosen, PAGES_AT_ONCE).map((group) => read(group, signal, onPage)),
+      );
+      if (pages.length === before && isLimited) throw new Stop("quota");
     }
     // Without a single page, no answer could rest on anything.
     if (pages.length === 0 && chosen.length > 0) throw new Stop("unreadable");
@@ -259,16 +276,16 @@ export function createRetriever(apiKey: string, send: typeof fetch): Retriever {
       }
       return {
         failure,
+        // A page is asked for only once, so an earlier failure still counts.
+        isIncomplete: failedRequests.length > 0 || failedUrls.some((url) => ABOUT_ACCESS.test(url)),
         pages: [
           ...[...results.values()].map(
             ({ url, title }): Page => ({ url, title, via: "search" }),
           ),
           ...pages.map(({ url, title }): Page => ({ url, title, via: "read" })),
         ],
-          excerpts: new Map(pages.map(({ url, text }) => [
-            normalizeUrl(url),
-            shorten(text, excerptLimit(request.stage, pages.length)),
-          ])),
+          // The whole page, so that a claim is checked against all it says.
+          excerpts: new Map(pages.map(({ url, text }) => [normalizeUrl(url), text])),
           evidence: writeEvidence(
           request.stage,
           pages,
@@ -282,7 +299,7 @@ export function createRetriever(apiKey: string, send: typeof fetch): Retriever {
 }
 
 /** The same searches for every app. None of them names a provider. */
-function writeSearches(request: GatherRequest): Search[] {
+function writeSearches(request: GatherRequest, sisterUrls: string[]): Search[] {
   if (request.stage === "identify") {
     const app = toSearchTerm(request.app);
     if (request.isRepeated) {
@@ -304,7 +321,10 @@ function writeSearches(request: GatherRequest): Search[] {
   }
   const { domain, suggestedUrls } = request;
   const name = toSearchTerm(request.name);
-  const domains = [domain, ...suggestedUrls.map((url) => new URL(url).hostname)].filter(
+  const hosts = [...suggestedUrls.filter((url) => isOwnDocumentation(url, domain)), ...sisterUrls].map(
+    (url) => new URL(url).hostname,
+  );
+  const domains = [domain, ...hosts].filter(
     (host, index, all) =>
       !isComposio(host) &&
       all.indexOf(host) === index &&
@@ -318,14 +338,45 @@ function writeSearches(request: GatherRequest): Search[] {
     { query: `${name} API endpoint required scope example response permission errors`, domains },
     { query: `${name} OAuth distribution test workspace external users listing`, domains },
     { query: `${name} OAuth approval decision review time conditions`, domains },
-    { query: `${name} API OAuth access token redirect authorization troubleshooting`, domains },
+    { query: `${name} API terms policy restrictions on use, AI applications, third-party platforms`, domains },
   ];
 }
 
 const ABOUT_ACCESS =
-  /oauth|auth|scope|permission|developer|docs|api|review|approv|verif|publish/i;
+  /oauth|auth|scope|permission|developer|docs|api|review|approv|verif|publish|legal|terms|polic/i;
+/** The rules for the API, not the general terms for users. */
+const API_RULES = /(?:api|developer)[^?]*(?:terms|polic|agreement)/i;
 const DISCUSSION =
   /(?:^|\.)(?:reddit|youtube|facebook|x|twitter|linkedin|instagram|tiktok|quora|medium|stackoverflow|pinterest)\.com$/;
+
+/** The provider's own forum. Useful, but only after its documentation. */
+const FORUM = /^(?:community|forums?|discuss|discourse|answers)\./;
+
+/** "notes" for "docs.notes.example" and for "notes.co.example". */
+function readBrand(host: string): string {
+  const labels = host.split(".").slice(0, -1);
+  const last = labels.pop() ?? "";
+  return labels.length > 0 && /^(?:com?|org|net|gov|ac)$/.test(last) ? labels.pop()! : last;
+}
+
+/**
+ * Many providers keep their documentation on a sister domain with another
+ * ending. This only decides what to read. Whether a page counts as evidence of
+ * the provider is checked elsewhere, by the official domain.
+ */
+function isOfBrand(url: string, domain: string): boolean {
+  const { hostname } = new URL(url);
+  const brand = readBrand(domain);
+  return (
+    `.${hostname}`.endsWith(`.${domain}`) || (brand.length > 2 && readBrand(hostname) === brand)
+  );
+}
+
+const DOCUMENTATION_HOST = /^(?:developers?|docs?|api|dev)\./;
+
+/** A blog that explains the app must not decide where the later searches look. */
+const isOwnDocumentation = (url: string, domain: string) =>
+  isOfBrand(url, domain) || DOCUMENTATION_HOST.test(new URL(url).hostname);
 
 /** The best page of each search first, then the second best, and so on. */
 function choosePages(request: GatherRequest, found: Result[][]): string[] {
@@ -339,9 +390,12 @@ function choosePages(request: GatherRequest, found: Result[][]): string[] {
     const { hostname, pathname } = new URL(url);
     return (
       score +
-      (domain && `.${hostname}`.endsWith(`.${domain}`) ? 2 : 0) +
-      (ABOUT_ACCESS.test(hostname + pathname) ? 1 : 0) -
-      (DISCUSSION.test(hostname) ? 3 : 0)
+      (domain && isOfBrand(url, domain) ? 2 : 0) +
+      (ABOUT_ACCESS.test(hostname + pathname) ? 1 : 0) +
+      (API_RULES.test(hostname + pathname) ? 1 : 0) -
+      (DISCUSSION.test(hostname) ? 3 : 0) -
+      (FORUM.test(hostname) ? 2 : 0) -
+      (isTranslation(url) ? 1.5 : 0)
     );
   };
   const lists = found.map((list) => [...list].sort((a, b) => rank(b) - rank(a)));
@@ -349,25 +403,26 @@ function choosePages(request: GatherRequest, found: Result[][]): string[] {
   const inTurn = Array.from({ length: longest }, (_, index) =>
     lists.flatMap((list) => list[index] ?? []),
   ).flat();
+  // A page of the right website can still be about something else entirely.
+  const isAboutAccess = ({ url, title }: Result) => ABOUT_ACCESS.test(`${url} ${title}`);
+  const isDocument = (item: Result) =>
+    isAboutAccess(item) && !FORUM.test(new URL(item.url).hostname);
+  inTurn.sort((a, b) => Number(isDocument(b)) - Number(isDocument(a)));
   const first =
     request.stage === "investigate"
-      ? request.suggestedUrls
+      ? request.suggestedUrls.filter((url) => isOwnDocumentation(url, request.domain))
       : domain && !request.isRepeated
         ? [`https://${domain}/`]
         : [];
-  const byAddress = new Map(
-    [...first, ...inTurn.map(({ url }) => url)]
-      // Composio's pages are read by the application itself.
-      .filter((url) => !isComposio(new URL(url).hostname))
-      .map((url) => [normalizeUrl(url), url] as const),
-  );
+  const byAddress = new Map<string, string>();
+  const last = request.stage === "investigate" ? request.suggestedUrls : [];
+  for (const url of [...first, ...inTurn.map(({ url }) => url), ...last]) {
+    // Composio's pages are read by the application itself.
+    if (isComposio(new URL(url).hostname)) continue;
+    const key = withoutLanguage(normalizeUrl(url));
+    if (!byAddress.has(key)) byAddress.set(key, url);
+  }
   return [...byAddress.values()];
-}
-
-function excerptLimit(stage: GatherRequest["stage"], pageCount: number) {
-  return Math.min(MAX_PAGE_CHARACTERS, Math.floor(
-    MAX_EVIDENCE_CHARACTERS[stage] / Math.max(1, pageCount),
-  ));
 }
 
 function writeEvidence(
@@ -376,7 +431,13 @@ function writeEvidence(
   results: Result[],
   failedUrls: string[],
 ): string {
-  const share = excerptLimit(stage, pages.length);
+  // A home page helps to identify an app. It says nothing about its setup,
+  // unless the whole documentation is at the root of its own host.
+  const useful =
+    stage === "investigate"
+      ? pages.filter(({ url }) => new URL(url).pathname !== "/" || DOCUMENTATION_HOST.test(new URL(url).hostname))
+      : pages;
+  const excerpts = chooseExcerpts(useful, EXCERPTS[stage]);
   return [
     ...(results.length > 0
       ? [
@@ -394,54 +455,19 @@ function writeEvidence(
   ]
     .map(hideTags)
     .concat(
-      pages.map(
-        ({ id, url, title, text }) =>
-          `<page id="${id}" url="${url}" title="${hideTags(title).replaceAll('"', "'")}">\n${hideTags(shorten(text, share))}\n</page>`,
-      ),
+      useful.flatMap(({ id, url, title }) => {
+        const text = excerpts.get(url);
+        // Another page already says all of it.
+        if (!text) return [];
+        return `<page id="${id}" url="${url}" title="${hideTags(title).replaceAll('"', "'")}">\n${hideTags(text)}\n</page>`;
+      }),
     )
     .join("\n");
 }
 
 /** A page must not be able to end its own tag and pretend to be the prompt. */
 function hideTags(text: string): string {
-  return text.replace(/<(?=\/?[a-z_]+[^>]*>)/gi, "‹");
-}
-
-const TOPICS =
-  /oauth|scope|redirect|client id|approv|review|verif|permission|admin|publish|distribut|consent|access token/gi;
-
-/** Keeps the parts of a long page that are most about access and approval. */
-export function shorten(text: string, limit: number): string {
-  if (text.length <= limit) return text;
-  const parts: string[] = [];
-  for (const paragraph of text.split(/\n{2,}/)) {
-    // Very long tables have no empty lines, so they are cut as well.
-    for (const piece of paragraph.match(/[\s\S]{1,1500}/g) ?? []) {
-      const last = parts.at(-1);
-      if (last !== undefined && last.length + piece.length < 1500) {
-        parts[parts.length - 1] = `${last}\n\n${piece}`;
-      } else {
-        parts.push(piece);
-      }
-    }
-  }
-  const gap = "\n[...]\n";
-  const ranked = parts
-    .map((part, index) => ({
-      index,
-      // The beginning says what the page is about.
-      weight: index === 0 ? Infinity : (part.match(TOPICS)?.length ?? 0),
-    }))
-    .sort((a, b) => b.weight - a.weight || a.index - b.index);
-  const kept = new Set<number>();
-  let length = 0;
-  for (const { index } of ranked) {
-    const added = parts[index].length + gap.length;
-    if (length + added > limit) continue;
-    length += added;
-    kept.add(index);
-  }
-  return parts.filter((_, index) => kept.has(index)).join(gap);
+  return text.replace(/<(?=\/?[a-z_])/gi, "‹");
 }
 
 function isUsable(text: string): boolean {

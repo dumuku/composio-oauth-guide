@@ -2,6 +2,8 @@
 
 [Product overview](../../README.md) · [Case study](../product-case-study.md#11-product-validation-and-evaluation) · [Live demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/)
 
+**Latest round:** [Why live research failed, what changed and the scorecard for six unfamiliar apps](reliability-optimization.md). The rounds below came first and are kept as recorded.
+
 I used three questions to decide what could ship. Each requires different evidence.
 
 | Question | Test | Decision |

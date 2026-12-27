@@ -9,7 +9,13 @@ import {
 } from "./research/check";
 import type { Page } from "./research/researcher";
 import type { ComposioFacts } from "./research/composio";
-import { type Guide, type GuideDraft, guideDraftSchema } from "./schema";
+import {
+  type Audience,
+  type Guide,
+  type GuideDraft,
+  guideDraftSchema,
+  type Step,
+} from "./schema";
 
 // Decides whether a researched draft may be saved. It never adds a fact: it
 // lowers what is not supported, marks what is missing, and blocks the rest.
@@ -45,6 +51,14 @@ export function prepareGuide({ draft: original, app, pages, facts, evidence }: I
   const open = openUnsupportedDecisions(draft, facts);
   const lowered = lowerUnsupportedClaims(draft, unseen.map(({ id }) => id));
   removeUnknownLinks(draft, unseen.map(({ url }) => url));
+  replaceRedirectUris(draft, facts);
+  // Checked first, so a step from the application never hides a missing one.
+  const hasRegistration = !findMissingInstructions(draft).some((problem) =>
+    problem.includes("setup step for own-app"),
+  );
+  addConnectionSteps(draft, facts);
+  openProxyWithoutToolkit(draft, facts);
+  if (evidence) raiseLimitsOnAi(draft, evidence);
   remindToCheckAccess(draft);
 
   const missing = findMissingInstructions(draft);
@@ -52,7 +66,7 @@ export function prepareGuide({ draft: original, app, pages, facts, evidence }: I
     ...draft.metadata.warnings,
     ...(lowered > 0
       ? [
-          `${lowered} ${lowered === 1 ? "statement" : "statements"} cited a page that the research never opened. We marked ${lowered === 1 ? "it" : "them"} as uncertain.`,
+          `${lowered} ${lowered === 1 ? "statement names" : "statements name"} no source, or a page that was never opened. We marked ${lowered === 1 ? "it" : "them"} as uncertain.`,
         ]
       : []),
     ...(open > 0
@@ -78,15 +92,26 @@ export function prepareGuide({ draft: original, app, pages, facts, evidence }: I
 
   reviewGenerated(draft,evidence ?? new Map());
   const checked = guideDraftSchema.safeParse(draft);
+  // Steps and sources were added or left out above. The correction works on the
+  // original, so a problem has to name the place there.
+  const locate = (path: PropertyKey[]) => {
+    const [field, at, ...rest] = path;
+    if ((field !== "steps" && field !== "sources") || typeof at !== "number") {
+      return path.join(".");
+    }
+    const id = draft[field][at]?.id;
+    const index = original[field].findIndex((item) => item.id === id);
+    return [field, ...(index < 0 ? [] : [index, ...rest])].join(".");
+  };
   const problems = [
     ...(checked.success
       ? []
       : checked.error.issues.map(
-          ({ path, message }) => `${path.join(".")}: ${message}`,
+          ({ path, message }) => `${locate(path)}: ${message}`,
         )),
     ...findContradictions(draft, facts),
     // Without instructions for an own app, the guide misses its purpose.
-    ...missing.filter((problem) => problem.includes("setup step for own-app")),
+    ...(hasRegistration ? [] : ["steps: at least one setup step for own-app is missing"]),
     ...(hasSecret(original) || hasSecret(draft) ? ["The guide contains something like a secret"] : []),
     ...(unsafeInstruction(draft) ? ["Unsafe credential delegation"] : []),
   ];
@@ -95,9 +120,8 @@ export function prepareGuide({ draft: original, app, pages, facts, evidence }: I
     : { isUsable: true, guide: finalizeGuide(draft) };
 }
 
-/** Counts the claims that lost their only source, and marks them uncertain. */
+/** Counts the claims that have no source or lost it, and marks them uncertain. */
 function lowerUnsupportedClaims(draft: GuideDraft, unseenIds: string[]): number {
-  if (unseenIds.length === 0) return 0;
   const unseen = new Set(unseenIds);
   let count = 0;
   const visit = (value: unknown) => {
@@ -133,6 +157,26 @@ const UNCONFIRMED_TIME = {
   basis: "No page that was opened confirms this.",
 };
 
+/**
+ * Composio's page has to name every permission. A model easily concludes that
+ * an app which exists also covers what is needed.
+ */
+function isNamedByComposio(scopes: { id: string }[], { parts }: ComposioFacts): boolean {
+  // Facts without parts come from older records and from tests.
+  if (!parts) return true;
+  const notes = (parts.notes ?? "").toLowerCase();
+  return scopes.length > 0 && scopes.every(({ id }) => hasWord(notes, id.toLowerCase()));
+}
+
+function hasWord(text: string, word: string): boolean {
+  const isPart = (character: string) => /[a-z0-9_:.-]/.test(character);
+  for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
+    const after = text.slice(at + word.length, at + word.length + 2);
+    if (!isPart(text.charAt(at - 1)) && !/^(?:[a-z0-9_:-]|\.[a-z0-9])/.test(after)) return true;
+  }
+  return false;
+}
+
 /** A default list says what an app asks for, not what it may use. */
 const RESTS_ON_DEFAULT = /\bdefaults?\b/i;
 
@@ -152,6 +196,11 @@ function openUnsupportedDecisions(
       .filter(({ via }) => via === "read" || via === "application")
       .map(({ id }) => id),
   );
+  const composio = new Set(
+    draft.sources
+      .filter(({ url }) => `.${new URL(url).hostname}`.endsWith(".composio.dev"))
+      .map(({ id }) => id),
+  );
   const isSupported = ({ label, refs }: { label: string; refs: string[] }) =>
     label !== "uncertain" && label !== "unknown" && refs.some((ref) => opened.has(ref));
   let count = 0;
@@ -164,8 +213,15 @@ function openUnsupportedDecisions(
     for (const entry of coverage) {
       if (entry.status === "uncertain") continue;
       const isManaged = entry.route === "managed";
+      const { refs } = entry.reason.evidence;
       const isConfirmed =
         isSupported(entry.reason.evidence) &&
+        // Only Composio can say what its own app asks for.
+        !(
+          isManaged &&
+          entry.status === "covered" &&
+          !(refs.some((ref) => composio.has(ref)) && isNamedByComposio(scopes, facts))
+        ) &&
         (entry.status !== "covered" || isActionKnown) &&
         !(isManaged && RESTS_ON_DEFAULT.test(entry.reason.text));
       if (isConfirmed) continue;
@@ -180,6 +236,10 @@ function openUnsupportedDecisions(
             ? `Connect a test account through Composio's app, and check whether the access that was granted includes ${names}. You can also ask Composio's support.`
             : `Check in the provider's documentation whether an app of your own can ask for ${names}. Then try it with a test account.`,
       });
+      if (isManaged && isActionKnown) {
+        entry.reason.text =
+          "Composio's documentation does not confirm that its own app requests every permission that this needs.";
+      }
       entry.reason.evidence = {
         label: "uncertain",
         refs: entry.reason.evidence.refs,
@@ -211,7 +271,13 @@ function openUnsupportedDecisions(
         // An own account has no administrator. That is our assumption.
         const isAssumed =
           key === "internalWaitDays" && audience === "personal" && wait.max === 0;
-        if (isAssumed) continue;
+        if (isAssumed) {
+          if (wait.label === "documented" && wait.refs.length === 0) {
+            wait.label = "estimated";
+            wait.basis = "This assumes an account of your own, so nobody else has to approve.";
+          }
+          continue;
+        }
         count += 1;
         // "No approval" needs a source just as much as a waiting time.
         if (wait.max === 0) part.approval = "unknown";
@@ -255,6 +321,206 @@ function removeUnknownLinks(draft: GuideDraft, unseenUrls: string[]) {
   draft.app.developerLinks = draft.app.developerLinks.filter(({ url }) =>
     isKnown(url),
   );
+}
+
+const COMPOSIO_CALLBACK = /(?:(?:the |your )?(?:exact )?(?:authorized )?(?:redirect|callback) ur[il]s?(?: exactly as| as|:)? )?`?https:\/\/[a-z.]*composio\.dev\/api\/[^\s`"')]*?`?(?=[.,;)]*(?:\s|$))/gi;
+
+const OWN_REDIRECT_URI = "the exact redirect URI from your own Composio configuration";
+/** The name of a field alone does not say where the address comes from. */
+const NAMES_OWN_REDIRECT = /\b(?:redirect|callback)\b[^.]*\bcomposio\b|\bcomposio\b[^.]*\b(?:redirect|callback)\b/i;
+const LOCAL_ADDRESS = "`?https?:\\/\\/(?:localhost|127\\.0\\.0\\.1)(?::\\d+)?(?:\\/[^\\s`\"'),;]*)?`?";
+const LOCAL_REDIRECT = new RegExp(`${LOCAL_ADDRESS}(?:(?:,| or| and|, or) ${LOCAL_ADDRESS})*`, "gi");
+const REGISTERS = /\b(?:regist|creat|add|new)\w*\b[\s\S]{0,60}\b(?:apps?|applications?|integrations?|clients?)\b/i;
+
+/** An address in the documentation can differ from the developer's own one. */
+function replaceRedirectUris(draft: GuideDraft, facts: ComposioFacts) {
+  const usesComposio = facts.toolkit === "available";
+  for (const step of draft.steps) {
+    // Tutorials register a local address. Composio could never receive the answer there.
+    if (usesComposio && step.phase !== "validation" && step.appliesTo.routes.includes("own-app")) {
+      step.action = step.action.replace(LOCAL_REDIRECT, OWN_REDIRECT_URI);
+      step.check = step.check?.replace(LOCAL_REDIRECT, OWN_REDIRECT_URI) ?? null;
+      step.expectedResult = step.expectedResult.replace(LOCAL_REDIRECT, OWN_REDIRECT_URI);
+    }
+    for (const key of ["action", "expectedResult", "ifItFails", "check", "agentPrepares"] as const) {
+      const text = step[key];
+      if (text) {
+        step[key] = text.replace(COMPOSIO_CALLBACK, OWN_REDIRECT_URI);
+      }
+    }
+  }
+  if (!usesComposio) return;
+  const setup = draft.steps.filter(
+    ({ phase, appliesTo }) => phase === "setup" && appliesTo.routes.includes("own-app"),
+  );
+  const registration = setup.find(({ title, action }) => REGISTERS.test(`${title} ${action}`));
+  if (registration && !setup.some(({ action }) => NAMES_OWN_REDIRECT.test(action))) {
+    registration.action += ` For the redirect or callback address, copy ${OWN_REDIRECT_URI}.`;
+  }
+}
+
+/**
+ * The proxy sends requests through an account that is connected with a toolkit.
+ * Without a toolkit, nothing that we read shows that this route works.
+ */
+function openProxyWithoutToolkit(draft: GuideDraft, facts: ComposioFacts) {
+  if (facts.toolkit !== "missing") return;
+  for (const { action, coverage } of draft.capabilities) {
+    if (action.kind === "native") continue;
+    for (const entry of coverage) {
+      if (entry.status !== "covered") continue;
+      Object.assign(entry, {
+        status: "uncertain",
+        cause: "missing-action",
+        nextStep:
+          "Ask Composio whether you can connect this app without a listed toolkit. If not, call the provider's API with your own OAuth client.",
+      });
+      entry.reason.text =
+        "Composio lists no toolkit for this app, and its proxy works through a connected toolkit.";
+      entry.reason.evidence = { label: "uncertain", refs: draft.composio.toolkit.evidence.refs };
+    }
+  }
+}
+
+const FORBIDS = /\b(?:prohibit\w*|forbid\w*|may not|must not|(?:is|are) not (?:permitted|allowed)|(?:will not|won['’]t|cannot|can not) be approved)\b/i;
+const USES_AI = /\b(?:artificial intelligence|AI|machine[- ]learning)\b/;
+const ABOUT_API = /\bAPIs?\b/;
+
+/**
+ * Everyone here builds an agent. A rule of the provider against using its API
+ * with AI can end the project, so it is quoted as a blocker of its own.
+ */
+function raiseLimitsOnAi(draft: GuideDraft, evidence: EvidenceIndex) {
+  const { name, domains } = draft.app;
+  for (const { id, url, via } of draft.sources) {
+    const isOwn = `.${new URL(url).hostname}`.endsWith(`.${domains[0]}`);
+    const text = isOwn && via !== "search" ? evidence.get(normalizeUrl(url)) : undefined;
+    const quote = text
+      ?.replace(/[*_#>]+/g, "")
+      .split(/(?<=[.!?])\s+|\n+/)
+      .map((sentence) => sentence.replace(/^[-\s]+/, "").trim())
+      .find(
+        (sentence) =>
+          sentence.length < 400 && FORBIDS.test(sentence) && USES_AI.test(sentence) && ABOUT_API.test(sentence),
+      );
+    if (!quote) continue;
+    // The first line of the page. The blocker itself is further down.
+    draft.metadata.warnings.unshift(
+      `${name} limits the use of its API with AI. Ask ${name} whether your agent is allowed before you build. See the blockers.`,
+    );
+    draft.blockers.push({
+      category: "hard-blocker",
+      id: draft.blockers.some((item) => item.id === "limits-ai") ? "limits-ai-use" : "limits-ai",
+      summary: `${name} limits the use of its API with AI: “${quote}”`,
+      timeImpact: { ...UNCONFIRMED_TIME, basis: "Nobody has decided about your use yet.", unit: "business-days", refs: [] },
+      resolvedBy: "provider",
+      nextStep: `Read the current API terms and ask ${name} whether your agent, and a platform such as Composio in between, are allowed. Do this before you build.`,
+      evidence: { label: "documented", refs: [id] },
+      appliesTo: { routes: ["managed", "own-app"], audiences: ["personal", "internal", "external"], capabilities: [] },
+    });
+    return;
+  }
+}
+
+const CREATES_CONFIG = /\bauth(?:entication|orization)? config/i;
+const CONSENT_SCREEN = /\bconsent (?:screen|page|form)\b/gi;
+const CONNECTS = /\bconnect(?:ion|ing)?\b[\s\S]*\b(?:account|link|consent)|\bconsent|\bauthorize\b/i;
+
+/**
+ * How Composio connects an account is the same for every provider. If a draft
+ * leaves that out, the application adds it, so nobody tests without access.
+ */
+function addConnectionSteps(draft: GuideDraft, facts: ComposioFacts) {
+  if (facts.toolkit !== "available") return;
+  // One step for both routes leaves the reader to guess. Each route gets its own below.
+  draft.steps = draft.steps.filter(({ phase, title, action, appliesTo }) => {
+    const text = `${title} ${action}`;
+    const isMixed = /\bmanaged\b/i.test(text) && /\b(?:own|client id)\b/i.test(text);
+    return !(phase === "setup" && appliesTo.routes.length > 1 && CREATES_CONFIG.test(text) && isMixed);
+  });
+  const { name } = draft.app;
+  const refs = draft.composio.toolkit.evidence.refs;
+  for (const route of ["managed", "own-app"] as const) {
+    const audiences = draft.scenarios
+      .filter((item) => item.route === route && item.eligibility.status !== "not-eligible")
+      .map(({ audience }) => audience);
+    const covers = (pattern: RegExp, phases: string[]) =>
+      audiences.filter(
+        (audience) =>
+          !draft.steps.some(
+            ({ phase, title, action, appliesTo }) =>
+              phases.includes(phase) &&
+              appliesTo.routes.includes(route) &&
+              appliesTo.audiences.includes(audience) &&
+              // Designing the consent screen is not the same as giving consent.
+              pattern.test(`${title} ${action}`.replace(CONSENT_SCREEN, "")),
+          ),
+      );
+    const add = (step: Pick<Step, "id" | "title" | "action" | "expectedResult" | "ifItFails">, forWhom: Audience[], at?: number) => {
+      if (forWhom.length === 0) return;
+      const firstTest = draft.steps.findIndex(({ phase }) => phase === "validation");
+      let { id } = step;
+      while (draft.steps.some((item) => item.id === id)) id += "-added";
+      draft.steps.splice(at ?? (firstTest < 0 ? draft.steps.length : firstTest), 0, {
+        ...step,
+        id,
+        phase: "setup",
+        owner: "you",
+        performer: "you",
+        agentPrepares: null,
+        location: { label: "Composio dashboard", url: null },
+        check: null,
+        approval: null,
+        appliesTo: { routes: [route], audiences: forWhom, capabilities: [] },
+        evidence: { label: "uncertain", refs },
+      });
+    };
+    add(
+      {
+        id: `connect-account-${route}`,
+        title: "Connect a test account",
+        action:
+          "Create a connection link in Composio from your auth configuration. Open it as the user who owns the account, check the account and the requested permissions, then consent.",
+        expectedResult: "Composio lists the connection for the intended account.",
+        ifItFails:
+          "Check that you signed in with the intended account and that its administrator allows the app. Then create a new link.",
+      },
+      covers(CONNECTS, ["setup", "approval"]),
+    );
+    if (route === "own-app") {
+      const connects = draft.steps.findIndex(
+        ({ title, appliesTo, phase }) =>
+          phase === "validation" ||
+          (appliesTo.routes.includes("own-app") && CONNECTS.test(title)),
+      );
+      add(
+        {
+          id: "own-auth-config",
+          title: `Add your ${name} app to Composio`,
+          action: `In Composio, create an auth configuration for ${name} and choose to use your own OAuth app. Check that the redirect URI shown there is the one that you registered. Enter the client ID and the client secret yourself, and select the same permissions as in your app.`,
+          expectedResult: "The auth configuration is saved and uses your own client ID.",
+          ifItFails:
+            "Compare the redirect URI and the permissions with your app's settings. Both must match exactly.",
+        },
+        covers(CREATES_CONFIG, ["setup"]),
+        connects < 0 ? draft.steps.length : connects,
+      );
+    }
+    if (route === "managed") {
+      add(
+        {
+          id: "managed-auth-config",
+          title: `Create a managed auth configuration for ${name}`,
+          action: `In Composio, create an auth configuration for ${name} and keep Composio's own OAuth app selected. Compare the permissions it lists with your selected actions.`,
+          expectedResult: "The auth configuration is saved, and no client ID of your own was needed.",
+          ifItFails:
+            "If Composio asks for a client ID, its own app is not available for this toolkit. Use the route with your own app.",
+        },
+        covers(CREATES_CONFIG, ["setup"]),
+        0,
+      );
+    }
+  }
 }
 
 const MENTIONS_ACCESS =
