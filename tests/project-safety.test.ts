@@ -33,7 +33,7 @@ describe("project safety", () => {
       SUPABASE_URL: "",
       SUPABASE_SECRET_KEY: "",
       RESEARCH_PROVIDER: "gemini",
-      GEMINI_MODEL: "gemini-3.6-flash",
+      GEMINI_MODEL: "gemini-3.5-flash-lite",
       GEMINI_API_KEY: "",
       TAVILY_API_KEY: "",
       GEMINI_RESEARCH_ENABLED: "false",

@@ -1,5 +1,7 @@
 # Release decision · 27 December 2026
 
+This records the original comparison. A [subsequent delivery test](delivery-retest.md) led to a model change. The quality gates below remain open.
+
 **Ship the plan check and recovery links. Hold the broader generation candidate.** Both versions missed the proposed quality thresholds. Authentication and production approvals remain untested for the new providers.
 
 | Proposed gate | Observation | Decision |

@@ -9,12 +9,12 @@ import type { Answer, Failure, Question, Notify, Activity } from "./researcher";
 // The model gets no tools: no web search, no code and no other service.
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash";
-export type GeminiModel = typeof DEFAULT_GEMINI_MODEL | "gemini-3.8-flash";
+export type GeminiModel = typeof DEFAULT_GEMINI_MODEL | "gemini-3.8-flash" | "gemini-3.5-flash-lite";
 
 /** Choose once, before a run. An invalid override must not select a fallback. */
 export function readGeminiModel(value?: string): GeminiModel | null {
   const model = value?.trim() ?? DEFAULT_GEMINI_MODEL;
-  return model === DEFAULT_GEMINI_MODEL || model === "gemini-3.8-flash" ? model : null;
+  return model === DEFAULT_GEMINI_MODEL || model === "gemini-3.8-flash" || model === "gemini-3.5-flash-lite" ? model : null;
 }
 
 export function geminiUrl(model: GeminiModel) {

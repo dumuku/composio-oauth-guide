@@ -88,7 +88,9 @@ Availability varies by region. The demo allows 5 starts per visitor and 12 overa
 
 ## 3. Evidence and Limitations
 
-**[Research agent evaluation](docs/agent-evaluation/evaluation-overview.md)** · Replaying three generated guides exposed an extra deletion or archive instruction in 60 of 72 creation plans. The revised check removed all 60. Only one of six fresh research attempts produced a guide, so I held back the broader generation changes.
+**[Research agent evaluation](docs/agent-evaluation/evaluation-overview.md)** · Replaying three generated guides exposed an extra deletion or archive instruction in 60 of 72 creation plans. The revised check removed all 60.
+
+**[Live research retest](docs/agent-evaluation/delivery-retest.md)** · Only one of six initial attempts saved a guide. After switching models, six fresh attempts saved partial guides in 38–89 seconds, including [Airtable](https://oauth-guide-chandra.suedeskink16.chatgpt.site/airtable) and [Figma](https://oauth-guide-chandra.suedeskink16.chatgpt.site/figma) on the public demo. All six flagged details that still need verification.
 
 All four developer-owned apps connected. Slack and Shopify still masked permission failures, so I added action-level checks.
 

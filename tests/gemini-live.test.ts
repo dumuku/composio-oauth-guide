@@ -451,7 +451,7 @@ describe("switching the pilot on", () => {
     expect(readLiveConfig({ ...ENV, ...change })).toBeNull();
   });
 
-  test.each(["gemini-3.6-flash", "gemini-3.8-flash"])("pins every stage to %s", async model => {
+  test.each(["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"])("pins every stage to %s", async model => {
     const providers = createProviders();
     const config = readLiveConfig({ ...ENV, GEMINI_MODEL: model }, providers.send);
     if (config?.provider !== "gemini") throw new Error("Missing provider");

@@ -2,7 +2,7 @@
 
 The [hosted app](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) uses its own Worker and D1 storage. See the [hosted setup](technical-decisions.md). The instructions below are for running the Next.js project locally with your own services.
 
-Local research defaults to **Gemini 3.6 Flash** and **Tavily** on their free plans, and Supabase. It runs only on your computer with `npm run dev`, never in a production build. Set `GEMINI_MODEL=gemini-3.8-flash` to select the earlier pilot model. A run never changes models. The connection check verifies metadata only.
+The local template selects **Gemini 3.5 Flash-Lite** and **Tavily**, with Supabase for storage. This matches the hosted model. If you omit the model setting, the local client retains its earlier Gemini 3.6 Flash default. Local live research requires `npm run dev` and is disabled in production builds. A run never changes models. The connection check verifies metadata only.
 
 ## What you need
 
@@ -24,7 +24,7 @@ Fill in `.env.local` yourself. Never commit it.
 SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
 SUPABASE_SECRET_KEY=
 RESEARCH_PROVIDER=gemini
-GEMINI_MODEL=gemini-3.6-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 GEMINI_API_KEY=
 TAVILY_API_KEY=
 GEMINI_RESEARCH_ENABLED=false

@@ -1,6 +1,8 @@
 # Can a developer trust the next step?
 
-**Release decision, 27 December 2026.** Ship a narrower validation check and a way to continue from a failed run. Keep the current model, prompt, search order and retry policy. The broader candidate failed its delivery test.
+**Follow-up delivery test.** [See the model change, fresh runs and remaining gaps](delivery-retest.md). The original experiment and its scores are preserved below.
+
+**Initial release decision, 27 December 2026.** Ship a narrower validation check and a way to continue from a failed run. The broader candidate failed its delivery test.
 
 [Try the saved Linear creation plan](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=create-issue&audience=internal) · [Evidence for all 30 scenarios](evidence-matrix.csv) · [Scoring rules](evaluation-rubric.md) · [Run receipts](runs.json)
 

@@ -3,7 +3,8 @@ import {lookUp,research} from "../lib/live";
 import {createFreeResearcher} from "../lib/research/free";
 import {readComposioFacts} from "../lib/research/composio";
 import {storage} from "./store";
-const MODEL="gemini-3.6-flash", timeoutMs=280000;
+import {readStarter} from "../lib/research/starter";
+const MODEL="gemini-3.5-flash-lite", timeoutMs=280000;
 const supported=new Set("IN US CA AU NZ SG IL JP KR ZA BR MX AE SA QA TW PH MY ID TH VN TR AR NG KE EG PK BD LK NP CL CO PE UY OM KW GH KZ MA RS UA".split(" "));
 const json=(value:any,status=200)=>Response.json(value,{status,headers:{"cache-control":"no-store"}});
 function eligibility(request:any,env:any){
@@ -61,6 +62,8 @@ async function handle(req:Request,env:any){
    if(app===null)return json({canResearch,status});
    if(app.length>240)return json({status:"invalid"});
    const result=await lookUp(app,store,canResearch);
+   if(url.searchParams.has("starter"))
+     return json(result.status==="miss"?await readStarter(result.query,safeFetch):null);
    return json(result.status==="miss"?{...result,timeoutMs}:result);
   }
   if(req.method!=="POST")return json({},405);
