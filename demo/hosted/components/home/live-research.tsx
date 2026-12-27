@@ -203,7 +203,12 @@ export function LiveResearch({
       ) : (
         <Result result={result} name={query.value} onChoose={onChoose} />
       )}
-      <Activity entries={entries} />
+      <Activity
+        entries={entries}
+        domain={query.kind === "domain" &&
+          (failed === "service" || failed === "timeout" || failed === "quota")
+          ? query.value : undefined}
+      />
       {retry && (
         <>
           <Button onClick={start}>Retry research</Button>

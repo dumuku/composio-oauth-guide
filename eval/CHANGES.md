@@ -1,5 +1,9 @@
 # Changes that concern the evaluation
 
+## 2026-12-27 · Gemini evaluation
+
+The [six-run Gemini study](../docs/agent-evaluation/evaluation-overview.md) used isolated hosted builds and a separate rubric. It compared the deployed workflow with an experimental revision and replayed fixed outputs at the plan layer. The historical single-prompt versus staged Claude experiment below remains unrun. Its frozen files are unchanged.
+
 The frozen files have not changed: cases, checks, baseline prompt, methodology and the baseline request still match `frozen.json`. No measured run exists yet, so no result is affected.
 
 ## 2026-12-25: another provider for live research

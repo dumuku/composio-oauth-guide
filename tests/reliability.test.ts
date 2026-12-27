@@ -179,6 +179,33 @@ describe("Action-specific setup", () => {
     );
     expect(steps.find((s) => s.id === step.id)?.performer).toBe("you");
   });
+  test.each([
+    ["action", "Then call JOURNAL_DELETE_NOTE."],
+    ["check", "Verify cleanup succeeds."],
+    ["expectedResult", "Archive the item after creation."],
+    ["agentPrepares", "Prepare a request to remove the record."],
+    ["ifItFails", "Try deleting the test object."],
+  ] as const)("a creation check never depends on a second grant in %s", (field, extra) => {
+    const g = fixture();
+    reviewGenerated(g, new Map());
+    const guide = finalizeGuide(g);
+    const step = guide.steps.find((s) => s.id === "create-test-note")!;
+    step[field] = [step[field], extra].join(" ");
+    const original = structuredClone(guide);
+    for (const route of ["own-app", "managed"] as const) {
+      const plan = personalize(guide, route, {
+        capabilities: ["edit-notes"], audience: "personal",
+      });
+      const check = plan.stages.flatMap((s) => s.steps).find((s) => s.step.id === step.id)!.step;
+      expect(JSON.stringify(check)).not.toContain(extra);
+      expect(check.action).toContain("JOURNAL_CREATE_NOTE");
+      expect(check.action).toContain("approve");
+      expect(check.expectedResult).toContain("returned ID");
+      expect(check.performer).toBe("you");
+      expect(check.evidence.label).toBe("uncertain");
+    }
+    expect(guide).toEqual(original);
+  });
   test("one mapped operation cannot prove a bundle", () => {
     const g = fixture();
     g.capabilities[1].label = "Create or modify records";

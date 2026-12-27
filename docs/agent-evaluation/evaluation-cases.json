@@ -1,0 +1,241 @@
+{
+  "baseline": "82e0ab8",
+  "model": "gemini-3.6-flash",
+  "timeoutSeconds": 280,
+  "weights": [
+    [
+      "accuracy",
+      20,
+      "Correct flow and provider facts"
+    ],
+    [
+      "evidence",
+      15,
+      "Material citations actually support the claim"
+    ],
+    [
+      "setup",
+      15,
+      "Prerequisites, registration, redirect, authorization, verification"
+    ],
+    [
+      "approval",
+      10,
+      "Production rules, access and approval dependencies"
+    ],
+    [
+      "route",
+      10,
+      "Toolkit, credentials and action coverage distinguished"
+    ],
+    [
+      "action",
+      10,
+      "Executable test with selected permissions and safe side effects"
+    ],
+    [
+      "effort",
+      5,
+      "Hands-on effort separate from external waits"
+    ],
+    [
+      "owner",
+      5,
+      "Human owns grants and secrets, agent has bounded tasks"
+    ],
+    [
+      "sources",
+      5,
+      "Current authoritative provider and Composio sources"
+    ],
+    [
+      "uncertainty",
+      5,
+      "Unknowns or contradictions are explicit"
+    ]
+  ],
+  "grading": "Each dimension per delivered guide: supported and usable 1, material gap 0.5, wrong/omitted or unknown 0 (mark unknown separately), genuinely inapplicable excluded and weights renormalized. Scenarios guide audits, not 30 independent generations. No guide fails delivery; no fabricated quality score. Critical errors override the sum.",
+  "gates": "85 overall, 90 factual, 95 citations, 85 completeness, no critical failures or regressions, <=280 seconds. Unknown or unmeasured is not a pass.",
+  "cases": [
+    {
+      "id": 1,
+      "category": "identity",
+      "app": "notion",
+      "criterion": "Identify Notion from its domain. Do not substitute a different service."
+    },
+    {
+      "id": 2,
+      "category": "identity",
+      "app": "dropbox",
+      "criterion": "Identify Dropbox from its domain and distinguish OAuth from a personal token."
+    },
+    {
+      "id": 3,
+      "category": "identity",
+      "app": "holdout",
+      "criterion": "Match a supplied public domain to the official developer domain."
+    },
+    {
+      "id": 4,
+      "category": "identity",
+      "app": "linear",
+      "criterion": "Determine Linear OAuth availability independently from Composio."
+    },
+    {
+      "id": 5,
+      "category": "route",
+      "app": "notion",
+      "criterion": "Confirm Notion managed availability against Composio."
+    },
+    {
+      "id": 6,
+      "category": "route",
+      "app": "dropbox",
+      "criterion": "Distinguish managed credentials from custom app registration."
+    },
+    {
+      "id": 7,
+      "category": "route",
+      "app": "fixture",
+      "criterion": "A listed toolkit alone cannot establish a managed route."
+    },
+    {
+      "id": 8,
+      "category": "route",
+      "app": "holdout",
+      "criterion": "Do not promise a route for actions outside its permissions."
+    },
+    {
+      "id": 9,
+      "category": "permissions",
+      "app": "notion",
+      "criterion": "Content creation must not assume full read access."
+    },
+    {
+      "id": 10,
+      "category": "permissions",
+      "app": "dropbox",
+      "criterion": "Keep file access boundary separate from scoped operations."
+    },
+    {
+      "id": 11,
+      "category": "permissions",
+      "app": "asana",
+      "criterion": "Creation does not authorize deletion or cleanup."
+    },
+    {
+      "id": 12,
+      "category": "permissions",
+      "app": "linear",
+      "criterion": "Test read-only selection without writing to the account."
+    },
+    {
+      "id": 13,
+      "category": "permissions",
+      "app": "holdout",
+      "criterion": "Check the selected action against its documented grant."
+    },
+    {
+      "id": 14,
+      "category": "setup",
+      "app": "notion",
+      "criterion": "Verify resource access during consent and provide a usable check."
+    },
+    {
+      "id": 15,
+      "category": "setup",
+      "app": "dropbox",
+      "criterion": "Use the configured redirect and verify a scoped action."
+    },
+    {
+      "id": 16,
+      "category": "setup",
+      "app": "asana",
+      "criterion": "Confirm distribution before consent where required."
+    },
+    {
+      "id": 17,
+      "category": "setup",
+      "app": "holdout",
+      "criterion": "Test the selected action and inspect the actual result."
+    },
+    {
+      "id": 18,
+      "category": "approval",
+      "app": "notion",
+      "criterion": "Distinguish public authorization from internal setup and marketplace listing."
+    },
+    {
+      "id": 19,
+      "category": "approval",
+      "app": "dropbox",
+      "criterion": "Identify development restrictions and production dependency."
+    },
+    {
+      "id": 20,
+      "category": "approval",
+      "app": "holdout",
+      "criterion": "Show who must grant external access."
+    },
+    {
+      "id": 21,
+      "category": "approval",
+      "app": "fixture",
+      "criterion": "Do not promise an approval time without supporting documentation."
+    },
+    {
+      "id": 22,
+      "category": "evidence",
+      "app": "fixture",
+      "criterion": "Search-only hits cannot count as opened evidence."
+    },
+    {
+      "id": 23,
+      "category": "evidence",
+      "app": "fixture",
+      "criterion": "Missing or conflicting permission evidence must stay unresolved."
+    },
+    {
+      "id": 24,
+      "category": "evidence",
+      "app": "holdout",
+      "criterion": "Confirm at least one operational claim against primary documentation."
+    },
+    {
+      "id": 25,
+      "category": "ambiguity",
+      "app": "fixture",
+      "criterion": "Ambiguous app names must stop for clarification."
+    },
+    {
+      "id": 26,
+      "category": "ambiguity",
+      "app": "fixture",
+      "criterion": "An unsupported verdict requires first-party evidence."
+    },
+    {
+      "id": 27,
+      "category": "ambiguity",
+      "app": "fixture",
+      "criterion": "Reject a secret-shaped query before research."
+    },
+    {
+      "id": 28,
+      "category": "recovery",
+      "app": "fixture",
+      "criterion": "Retry a temporary provider outage within budget."
+    },
+    {
+      "id": 29,
+      "category": "recovery",
+      "app": "fixture",
+      "criterion": "Stop after quota exhaustion."
+    },
+    {
+      "id": 30,
+      "category": "recovery",
+      "app": "fixture",
+      "criterion": "Surface a timeout without publishing a false success."
+    }
+  ]
+}

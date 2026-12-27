@@ -88,6 +88,8 @@ Availability varies by region. The demo allows 5 starts per visitor and 12 overa
 
 ## 3. Evidence and Limitations
 
+**[Research agent evaluation](docs/agent-evaluation/evaluation-overview.md)** · Replaying three generated guides exposed an extra deletion or archive instruction in 60 of 72 creation plans. The revised check removed all 60. Only one of six fresh research attempts produced a guide, so I held back the broader generation changes.
+
 All four developer-owned apps connected. Slack and Shopify still masked permission failures, so I added action-level checks.
 
 Only four of 14 original Asana failures became passes. I corrected the [saved example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) after all 24 creation plans required deletion permission. [Review the evidence](docs/product-case-study.md#11-product-validation-and-evaluation).

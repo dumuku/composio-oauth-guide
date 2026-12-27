@@ -240,6 +240,16 @@ The next attempt produced a [partial guide with five sources](https://oauth-guid
 
 This verified the hosted flow and reuse. The guide still flagged unresolved claims. I did not connect a Linear account or measure monetary cost.
 
+### 11.5 What I shipped after testing unfamiliar applications
+
+I separated two decisions. Could a developer safely follow a generated plan? Could the agent reliably produce one?
+
+I replayed 126 configurations from unedited Asana, Linear and Notion guides. Of 72 plans involving creation, 60 also told the developer to delete or archive an item. The revised validation step removed those instructions while retaining the creation tool in all 72 plans. One blind AI reviewer preferred the revised step for each application but flagged the loss of provider-specific detail.
+
+Live generation remained unreliable. The original workflow returned one partial guide in three attempts. The candidate returned none. Both failed on Todoist, the held-out application. I retained the existing generation settings and shipped the validation check alongside a recovery link to documentation the agent had actually opened. The release leaves the original provider limits in place.
+
+[Scorecard and release decision](agent-evaluation/evaluation-overview.md) · [Independent review](agent-evaluation/evaluation-rubric.md) · [30 scenarios](agent-evaluation/evidence-matrix.csv)
+
 ## 12. Limitations and Risks
 
 | Risk | Decision |

@@ -531,7 +531,7 @@ function verification(c: Capability): Step {
         ? "Confirm the exact test ID in the provider’s deletion or audit history. A missing item alone proves nothing. Restore the fixture."
         : read
           ? "Match the expected ID and value in the response. An empty result or a different record fails this check."
-          : "Compare the returned ID and intended change with the test destination. Confirm the effect in the provider’s interface and undo test changes safely.",
+          : "Check the returned ID or changed field in the provider’s interface. Leave any housekeeping to the owner outside this integration.",
     check:
       "Check the actual granted permissions. A connection or identity check alone cannot verify this action.",
     ifItFails:
@@ -543,6 +543,24 @@ function verification(c: Capability): Step {
     appliesTo: { routes: [], audiences: [], capabilities: [c.id] },
     approval: null,
   };
+}
+
+// A test can name the right tool and still ask for a second grant to undo
+// the change. Apply this at selection time so saved guides are protected too.
+function isolateTest(g: Guide, step: Step): Step {
+  if (step.phase !== "validation") return step;
+  const target = g.capabilities.find((c) => matches(step, c));
+  if (!target) return step;
+  const destructive = /(?:^|[^a-z])(?:delet(?:e|ing|ion)|archiv(?:e|ing)|remov(?:e|ing)|purge|trash|revoke|destroy)(?=$|[^a-z])/i;
+  if (destructive.test(actionName(target) ?? "") ||
+      /^(?:delete|archive|remove|purge|trash|revoke|destroy)\b/i.test(target.label)) return step;
+  const text = [step.title, step.action, step.expectedResult, step.check,
+    step.ifItFails, step.agentPrepares].join(" ");
+  if (!destructive.test(text) && !/\b(?:clean[ -]?up|undo|roll[ -]?back)\b/i.test(text)) {
+    return step;
+  }
+  const safe = verification(target);
+  return { ...step, ...safe, id: step.id, appliesTo: step.appliesTo };
 }
 
 // Only expose the relevant scope set. A static instruction may be reused for
@@ -560,7 +578,8 @@ export function selectedSteps(
   const other = g.capabilities
     .flatMap((c) => c.scopes.map((s) => s.id))
     .filter((id) => !scopes.includes(id));
-  return steps.map((s) => {
+  return steps.map((step) => {
+    const s = isolateTest(g, step);
     const conflict = other.some((id) =>
       hasScope(
         [

@@ -1,0 +1,203 @@
+[
+  {
+    "domain": "dropbox.com",
+    "version": "v1",
+    "model": "gemini-3.6-flash",
+    "outcome": "failed",
+    "reason": "service",
+    "partial": null,
+    "elapsedMs": 49806,
+    "searches": 10,
+    "opened": 11,
+    "credits": 12,
+    "inputTokens": 16129,
+    "outputTokens": 170,
+    "attempts": [
+      {
+        "stage": "identify",
+        "status": 200,
+        "elapsedMs": 22475
+      },
+      {
+        "stage": "investigate",
+        "status": 503,
+        "elapsedMs": 3455
+      },
+      {
+        "stage": "investigate",
+        "status": 503,
+        "elapsedMs": 3024
+      }
+    ]
+  },
+  {
+    "domain": "notion.so",
+    "version": "v1",
+    "model": "gemini-3.6-flash",
+    "outcome": "guide",
+    "reason": null,
+    "partial": true,
+    "elapsedMs": 117380,
+    "searches": 10,
+    "opened": 10,
+    "credits": 12,
+    "inputTokens": 47345,
+    "outputTokens": 9807,
+    "attempts": [
+      {
+        "stage": "identify",
+        "status": 200,
+        "elapsedMs": 6727
+      },
+      {
+        "stage": "investigate",
+        "status": 200,
+        "elapsedMs": 45288
+      },
+      {
+        "stage": "consolidate",
+        "status": 200,
+        "elapsedMs": 49164
+      },
+      {
+        "stage": "consolidate",
+        "status": 503,
+        "elapsedMs": 2150
+      },
+      {
+        "stage": "consolidate",
+        "status": 503,
+        "elapsedMs": 2180
+      }
+    ]
+  },
+  {
+    "domain": "todoist.com",
+    "version": "v1",
+    "model": "gemini-3.6-flash",
+    "outcome": "failed",
+    "reason": "service",
+    "partial": null,
+    "elapsedMs": 83089,
+    "searches": 10,
+    "opened": 11,
+    "credits": 12,
+    "inputTokens": 13859,
+    "outputTokens": 227,
+    "attempts": [
+      {
+        "stage": "identify",
+        "status": 503,
+        "elapsedMs": 2249
+      },
+      {
+        "stage": "identify",
+        "status": 200,
+        "elapsedMs": 26683
+      },
+      {
+        "stage": "investigate",
+        "status": 503,
+        "elapsedMs": 1865
+      },
+      {
+        "stage": "investigate",
+        "status": 503,
+        "elapsedMs": 2214
+      }
+    ]
+  },
+  {
+    "domain": "dropbox.com",
+    "version": "v2",
+    "model": "gemini-3.6-flash",
+    "outcome": "failed",
+    "reason": "service",
+    "partial": null,
+    "elapsedMs": 60979,
+    "searches": 10,
+    "opened": 12,
+    "credits": 13,
+    "inputTokens": 52454,
+    "outputTokens": 2434,
+    "attempts": [
+      {
+        "stage": "identify",
+        "status": 503,
+        "elapsedMs": 798
+      },
+      {
+        "stage": "identify",
+        "status": 200,
+        "elapsedMs": 11600
+      },
+      {
+        "stage": "investigate",
+        "status": 200,
+        "elapsedMs": 23576
+      },
+      {
+        "stage": "consolidate",
+        "status": 503,
+        "elapsedMs": 2366
+      },
+      {
+        "stage": "consolidate",
+        "status": 503,
+        "elapsedMs": 2074
+      },
+      {
+        "stage": "consolidate",
+        "status": 503,
+        "elapsedMs": 1931
+      }
+    ]
+  },
+  {
+    "domain": "notion.so",
+    "version": "v2",
+    "model": "gemini-3.6-flash",
+    "outcome": "failed",
+    "reason": "timeout",
+    "partial": null,
+    "elapsedMs": 33063,
+    "searches": 2,
+    "opened": 2,
+    "credits": 2,
+    "inputTokens": null,
+    "outputTokens": null,
+    "attempts": [
+      {
+        "stage": "identify",
+        "status": null,
+        "elapsedMs": 30039
+      }
+    ]
+  },
+  {
+    "domain": "todoist.com",
+    "version": "v2",
+    "model": "gemini-3.6-flash",
+    "outcome": "failed",
+    "reason": "quota",
+    "partial": null,
+    "elapsedMs": 62545,
+    "searches": 10,
+    "opened": 10,
+    "credits": 11,
+    "inputTokens": 11148,
+    "outputTokens": 171,
+    "attempts": [
+      {
+        "stage": "identify",
+        "status": 200,
+        "elapsedMs": 14016
+      },
+      {
+        "stage": "investigate",
+        "status": 429,
+        "elapsedMs": 444
+      }
+    ]
+  }
+]

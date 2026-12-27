@@ -154,10 +154,37 @@ export function Running({
   );
 }
 
-export function Activity({ entries }: { entries: Entry[] }) {
+export function Activity({ entries, domain }: { entries: Entry[]; domain?: string }) {
   const { opened, found } = sources(entries);
+  // After a failed domain lookup, surface only pages actually opened on
+  // that domain. Keep the complete trace available without another run.
+  const docs = domain ? opened.filter(({ url }) => {
+    const { hostname, pathname, search, port } = new URL(url);
+    return !port && !search &&
+      (hostname === domain || hostname.endsWith("." + domain)) &&
+      !/^(community|forum|forums|discuss)\./i.test(hostname) &&
+      (/^(?:docs|developers?)\./i.test(hostname) ||
+        /(?:^|\/)(?:docs|guides?|developers?|reference|api)(?:\/|$)/i.test(pathname)) &&
+      /oauth|authorization|permissions|scopes|developer-guide/i.test(pathname) &&
+      !/\/(?:authorize|token)\/?$/i.test(pathname);
+  }).sort((a, b) => a.url.length - b.url.length).slice(0, 1) : [];
   return (
     <>
+      {docs.length > 0 && (
+        <div className="mt-3 rounded-lg border border-line bg-white p-3">
+          <h3 className="font-semibold text-ink">Continue with the documentation</h3>
+          <p className="mt-1 text-sm text-muted">
+            Research stopped after opening this page. Check the required permissions
+            and approval steps without starting another run.
+          </p>
+          {docs.map(({ url }) => (
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer nofollow"
+              className="mt-2 block text-sm text-accent underline underline-offset-2 [overflow-wrap:anywhere]">
+              {new URL(url).hostname + new URL(url).pathname}
+            </a>
+          ))}
+        </div>
+      )}
       {opened.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer py-2 font-medium text-accent">
