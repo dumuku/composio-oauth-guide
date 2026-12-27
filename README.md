@@ -1,102 +1,46 @@
 # OAuth Guide for Composio
 
-[**Live demo**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Product case study**](docs/product-case-study.md) · [**Evaluation**](docs/product-case-study.md#11-product-validation-and-evaluation) · [**Local setup**](#4-run-locally)
+[**Try live research**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Product case study**](docs/product-case-study.md) · [**How I evaluated the agent**](docs/agent-evaluation/README.md) · [**Run locally**](#4-run-locally)
 
-**Can a developer skip OAuth registration?** Of [84 configurations](docs/product-case-study.md#8-key-product-decisions-and-trade-offs), the guide identified **18** where managed OAuth sufficed, **33** requiring a custom app and **33** with uncertain coverage.
+**Can my agent perform this action, who needs to approve it, and how long will setup take?** In [two of four setup investigations](docs/product-case-study.md#5-product-discovery-and-research), Slack and Shopify, the account connected but an action still failed a permission check.
 
-[Read Slack channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) · [Add canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal)
+I built a guide that researches an unfamiliar app, then uses the developer’s **intended actions and audience** to recommend a Composio setup route. It separates hands-on effort from approval time and gives the developer a way to test the requested action.
 
-![Slack plans for the same team. Reading channels uses managed OAuth. Adding canvas creation requires a developer-owned app.](docs/images/slack-comparison.png)
+## 1. What changed after evaluation
 
-## 1. Executive Summary
+| Developer problem | Evidence | Product decision |
+|---|---|---|
+| Research ended without a guide. | **1/6** initial attempts saved a guide. **6/6** follow-up attempts saved partial guides in 38–89 seconds. | Switched models and added a separate setup summary from Composio docs. [Inspect the runs](docs/agent-evaluation/delivery-retest.md) |
+| A creation test also required deletion or archiving. | **60/72 → 0/72** creation plans included the extra operation when replaying the same three guides. | Verify the created item and leave cleanup to the owner. [Compare the instructions](docs/agent-evaluation/README.md#one-decision-in-detail) |
+| A plausible guide gave the wrong next step. | The initial Notion guide scored **55/100**. A broader experimental workflow delivered **0/3** guides. | Held back the experimental changes and kept every guide unverified. [See the scoring rubric](docs/agent-evaluation/evaluation-rubric.md) |
 
-### The Problem
+**[How five specialist AI review roles informed the release](docs/agent-evaluation/README.md#what-the-five-review-roles-contributed)** · See the 30 evaluation scenarios, the blind comparison of three instruction pairs, and which findings I accepted or rejected.
 
-Developers building AI agents often commit to integration timelines before understanding the permissions, engineering effort and approval dependencies involved. This creates planning uncertainty, increases implementation costs and can lead to integration abandonment.
+**What the results mean.** The follow-up used a different mix of apps at a later time. Four runs used isolated storage and two ran on the public demo. All six guides flagged gaps. Delivery improved in this sample. End-to-end correctness and customer impact remain open.
 
-### Target Customers
+## 2. Try the product
 
-I segmented customers based on their intended audience, a key determinant of integration complexity and approval requirements.
+**Research an unfamiliar app.** Enter a public domain in the [demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/), choose **Find app**, then **Research OAuth setup**. Review the sources and unresolved questions before choosing actions. A repeat search opens the saved guide.
 
-The MVP prioritizes three customer segments:
+[Explore Airtable](https://oauth-guide-chandra.suedeskink16.chatgpt.site/airtable) · [Explore Figma](https://oauth-guide-chandra.suedeskink16.chatgpt.site/figma) · Both were generated on the public demo. Saved examples use no research quota.
 
-- **Individual developers** — Prototyping and personal use.
-- **Internal development teams** — Organizational deployment.
-- **Customer-facing product teams** — Commercial deployment.
+**Compare two plans for the same Slack team.** [Reading channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) can use managed OAuth. [Adding canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) requires `canvases:write`, missing from the documented managed configuration. The recommendation changes to a developer-owned app.
 
-### The Solution
+![Slack comparison showing how adding canvas creation changes the recommended OAuth route.](docs/images/slack-comparison.png)
 
-I built **OAuth Guide for Composio** to help developers assess integration feasibility before committing engineering resources.
+Live research is region-dependent. Keep the tab open for up to 280 seconds. The demo allows five starts per visitor and 12 overall per rolling 24 hours.
 
-The product translates three inputs into a personalized, shareable integration plan.
+## 3. Product decisions and evidence
 
-**Application + Required Capabilities + Intended Audience**  
-↓  
-**Personalized OAuth Integration Plan**
+I prioritized teams moving from a prototype to a customer-facing integration. A route that works for one developer can introduce approval or distribution requirements when customers connect.
 
-Each plan covers authentication recommendations, capability coverage, implementation effort, approval timelines, potential blockers and step-by-step execution guidance.
-
-### MVP Scope and Prioritization
-
-| **4** | **12** | **3** | **On-demand** |
-|:---:|:---:|:---:|:---:|
-| Curated applications | Capabilities mapped | Customer segments | AI-powered research |
-
-I prioritized functionality that directly influences integration feasibility, delivery timelines and successful implementation.
-
-| MVP priority | Supporting evidence and rationale |
+| Question | Where to look |
 |---|---|
-| Capability-based recommendations | Changing capabilities altered the recommended authentication route in **2 of 4 applications**. |
-| Audience-specific guidance | Approval requirements varied by audience across **all 4 applications** for developer-owned OAuth. |
-| Functional validation | **2 of 4 investigations** revealed permission failures concealed by seemingly successful responses. |
-| AI-powered guide generation | Enables on-demand coverage beyond the curated library and supports expansion toward 100 applications. |
-
-### Success Measurement
-
-I defined success across four dimensions, covering product reliability and business impact.
-
-| Success dimension | Key metric | Status |
-|---|---|---|
-| Guidance quality | Accuracy, completeness and actionability | Initially evaluated |
-| Developer activation | Independent task success rate | Proposed |
-| Time to value | Time to first successful integration | Proposed |
-| Developer retention through setup | Integration abandonment rate | Proposed |
-
-**Initial evaluation results:** Across 57 comparable checks on two generated guides for the same application, failures decreased from **14 to 5**, while passes increased from **21 to 25**. Further validation is required to establish broader reliability and customer impact.
-
-### Future Scope and Scalability
-
-| Priority | Focus | Prioritization rationale |
-|---|---|---|
-| **P0 — Reliability** | Improve guidance accuracy and verification | Address identified quality gaps before scaling. |
-| **P1 — Coverage** | Expand to 100 applications, additional capabilities and customer segments | Prioritize unmet demand, unsuccessful searches and adoption patterns. |
-| **P2 — Automation** | Assisted registration, approval tracking and persistent progress | Address recurring execution bottlenecks identified through customer usage. |
-
-The strategic objective is to **improve developer activation, reduce integration abandonment and accelerate time to value for Composio customers.**
-
-*Subsequent sections detail the customer research, product decisions, prioritization methodology, evaluation findings and product roadmap.*
-
-[**Live Application**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Explore an AI-generated Guide**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal)
-
-## 2. Try the Product
-
-**Compare the Slack plans above.** Canvas creation requires `canvases:write`, missing from the documented managed configuration. Select **Setup guide** or **Share**.
-
-**Research a new app.** Enter a public domain in the [demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/), select **Find app**, then **Research OAuth setup**. Keep the tab open for up to 4 min 40 s. [Linear](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal) took 3 min 2 s.
-
-Availability varies by region. The demo allows 5 starts per visitor and 12 overall per rolling 24 hours.
-
-## 3. Evidence and Limitations
-
-**[Research agent evaluation](docs/agent-evaluation/evaluation-overview.md)** · Replaying three generated guides exposed an extra deletion or archive instruction in 60 of 72 creation plans. The revised check removed all 60.
-
-**[Live research retest](docs/agent-evaluation/delivery-retest.md)** · Only one of six initial attempts saved a guide. After switching models, six fresh attempts saved partial guides in 38–89 seconds, including [Airtable](https://oauth-guide-chandra.suedeskink16.chatgpt.site/airtable) and [Figma](https://oauth-guide-chandra.suedeskink16.chatgpt.site/figma) on the public demo. All six flagged details that still need verification.
-
-All four developer-owned apps connected. Slack and Shopify still masked permission failures, so I added action-level checks.
-
-Only four of 14 original Asana failures became passes. I corrected the [saved example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) after all 24 creation plans required deletion permission. [Review the evidence](docs/product-case-study.md#11-product-validation-and-evaluation).
-
-All guides remain **Unverified**. Managed OAuth and production approvals remain untested end to end. [Activation](docs/product-case-study.md#6-product-goals-and-success-metrics) requires a successful action.
+| Who faces the highest cost of delay? | [Customer segments](docs/product-case-study.md#3-customer-segmentation-and-prioritization) · [User journey](docs/product-case-study.md#4-current-user-journey-and-pain-points) |
+| What did real setup attempts reveal? | [Slack, GitHub, Gmail and Shopify investigations](docs/product-case-study.md#5-product-discovery-and-research) |
+| When can developers skip registration? | [84 configurations](docs/product-case-study.md#8-key-product-decisions-and-trade-offs) across four curated apps yielded 18 managed, 33 custom and 33 uncertain recommendations. |
+| How did I decide what to ship? | [Five review roles and 30 scenarios](docs/agent-evaluation/README.md) · [Asana before and after](docs/product-case-study.md#11-product-validation-and-evaluation) |
+| What would I measure next? | [Independent task success and first successful action](docs/product-case-study.md#6-product-goals-and-success-metrics) · [Roadmap](docs/product-case-study.md#13-product-roadmap) |
 
 ## 4. Run Locally
 

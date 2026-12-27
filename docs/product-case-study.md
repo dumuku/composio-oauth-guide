@@ -1,6 +1,6 @@
 # OAuth Guide for Composio
 
-[**Back to README**](../README.md) · [**Live demo**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Source repository**](https://github.com/dumuku/composio-oauth-guide)
+[**Back to README**](../README.md) · [**Live demo**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Research agent evaluation**](agent-evaluation/README.md) · [**Source repository**](https://github.com/dumuku/composio-oauth-guide)
 
 **Can a developer skip OAuth registration?** Across 84 configurations, the guide recommended skipping registration in 18, required a developer-owned app in 33 and flagged uncertain coverage in 33. I designed the product to explain what would change that decision.
 
@@ -60,7 +60,9 @@ I defined success across four dimensions, covering product reliability and busin
 | Time to value | Time to first successful integration | Proposed |
 | Developer retention through setup | Integration abandonment rate | Proposed |
 
-**Initial evaluation results:** Across 57 comparable checks on two generated guides for the same application, failures decreased from **14 to 5**, while passes increased from **21 to 25**. Further validation is required to establish broader reliability and customer impact.
+**The initial Asana review** found fewer failures on the second run, from 14 to 5 across 57 comparable checks. Only four original failures became passes. Incomplete answers increased from 16 to 21, so I withheld verification.
+
+**The cross-app evaluation** exposed two separate problems. I removed an unnecessary delete or archive instruction from 60 of 72 creation plans. After a hosted model change, six of six fresh requests saved partial guides, up from one of six initial attempts. I tracked [delivery and guide quality separately](agent-evaluation/README.md) because a successful generation can still leave developers with an unsupported step.
 
 ### Future Scope and Scalability
 
@@ -187,7 +189,7 @@ I deferred manual scope editing, persistent progress and automatic registration.
 | Investigate | Research actions, scopes, registration, workspace policies and review requirements. | Distinguish provider approval from workspace distribution and marketplace listing. |
 | Consolidate | Produce a sourced guide with prerequisites, blockers and action-level tests. | Allow one targeted correction. Flag weak claims and leave unsupported deadlines unknown. |
 
-The hosted workflow uses **Gemini 3.6 Flash and Tavily**, with four model steps including the correction and a 280-second deadline. Rules calculate the route, coverage and effort. Developers handle credentials, consent and final testing. The research agent does not register apps or connect accounts.
+The hosted workflow uses **Gemini 3.5 Flash-Lite and Tavily**, with up to four logical model calls including the correction and a 280-second deadline. Rules calculate the route, coverage and effort. Developers handle credentials, consent and final testing. The research agent does not register apps or connect accounts.
 
 I distinguish **tested**, **documented**, **inferred** and **uncertain** claims. Inference is limited to curated guides. A complete guide can still contain unsupported instructions. All guides retain **Unverified** status pending review.
 
@@ -246,9 +248,17 @@ I separated two decisions. Could a developer safely follow a generated plan? Cou
 
 I replayed 126 configurations from unedited Asana, Linear and Notion guides. Of 72 plans involving creation, 60 also told the developer to delete or archive an item. The revised validation step removed those instructions while retaining the creation tool in all 72 plans. One blind AI reviewer preferred the revised step for each application but flagged the loss of provider-specific detail.
 
-Live generation remained unreliable. The original workflow returned one partial guide in three attempts. The candidate returned none. Both failed on Todoist, the held-out application. I retained the existing generation settings and shipped the validation check alongside a recovery link to documentation the agent had actually opened. The release leaves the original provider limits in place.
+In the initial Gemini 3.6 Flash comparison, the original workflow returned one partial guide in three attempts. The candidate returned none. Both failed on Todoist, the held-out application. I held back the candidate’s prompt, search and retry changes. I shipped the validation check alongside a recovery link to documentation the agent had actually opened.
 
-[Scorecard and release decision](agent-evaluation/evaluation-overview.md) · [Independent review](agent-evaluation/evaluation-rubric.md) · [30 scenarios](agent-evaluation/evidence-matrix.csv)
+[Five specialist review roles and decisions](agent-evaluation/README.md#what-the-five-review-roles-contributed) · [Original scorecard](agent-evaluation/evaluation-overview.md) · [30 scenarios](agent-evaluation/evidence-matrix.csv)
+
+### 11.6 Restoring delivery for unfamiliar apps
+
+Five of six initial requests ended without a saved guide. I switched the hosted model to Gemini 3.5 Flash-Lite and added a separate quick setup card. When Composio’s catalog and toolkit page agree, developers can inspect the route and source even if generation stops. This card never counts as a generated guide.
+
+All six follow-up requests saved partial guides in 38–89 seconds. Four used isolated storage. [Airtable](https://oauth-guide-chandra.suedeskink16.chatgpt.site/airtable) and [Figma](https://oauth-guide-chandra.suedeskink16.chatgpt.site/figma) started as cache misses on the public demo and reopened on a second lookup. Three apps were new to the comparison and service conditions may have changed, so the retest cannot isolate the effect of the model.
+
+**Release decision.** Keep live research available with explicit gaps. Keep verification pending until an authorized developer can complete the intended action. [Run-by-run results and remaining questions](agent-evaluation/delivery-retest.md)
 
 ## 12. Limitations and Risks
 
