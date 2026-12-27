@@ -1,6 +1,12 @@
 # OAuth Guide for Composio
 
-[**Live demo**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Full product case study**](docs/product-case-study.md) · [**Evaluation results**](docs/product-case-study.md#11-product-validation-and-evaluation) · [**Local setup**](#4-run-locally)
+[**Live demo**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Product case study**](docs/product-case-study.md) · [**Evaluation**](docs/product-case-study.md#11-product-validation-and-evaluation) · [**Local setup**](#4-run-locally)
+
+**Can a developer skip OAuth registration?** Of [84 configurations](docs/product-case-study.md#8-key-product-decisions-and-trade-offs), the guide identified **18** where managed OAuth sufficed, **33** requiring a custom app and **33** with uncertain coverage.
+
+[Read Slack channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) · [Add canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal)
+
+![Slack plans for the same team. Reading channels uses managed OAuth. Adding canvas creation requires a developer-owned app.](docs/images/slack-comparison.png)
 
 ## 1. Executive Summary
 
@@ -74,29 +80,29 @@ The strategic objective is to **improve developer activation, reduce integration
 
 ## 2. Try the Product
 
-| Try it | What to look for |
-|---|---|
-| [Read public Slack channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) | The guide recommends Composio Managed OAuth for an internal team. |
-| [Add canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) | The additional permission requires a developer-owned app. Compare the setup effort and approval requirements. |
-| [Research a new application](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) | Enter a public app name or domain, select **Find app**, then **Research OAuth setup** if no guide exists. Keep the tab open. Use **Share** to send the plan. |
+**Compare the Slack plans above.** Canvas creation requires `canvases:write`, missing from the documented managed configuration. Select **Setup guide** or **Share**.
 
-## 3. What I Verified
+**Research a new app.** Enter a public domain in the [demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/), select **Find app**, then **Research OAuth setup**. Keep the tab open for up to 4 min 40 s. [Linear](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal) took 3 min 2 s.
 
-I tested developer-owned OAuth apps across GitHub, Slack, Gmail and Shopify. All four connected. In two cases, permission failures looked like successful responses. That’s why each plan includes checks for the actions the developer needs.
+Availability varies by region. The demo allows 5 starts per visitor and 12 overall per rolling 24 hours.
 
-In the [Asana evaluation](docs/quality-check.md), seven failed checks became incomplete answers. I corrected the [saved example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) after finding that every task-creation plan also required deletion permission.
+## 3. Evidence and Limitations
 
-**All guides remain unverified.** I haven’t tested managed OAuth or production approvals end to end. Live research depends on region and free quotas. The demo allows 5 starts per visitor and 12 overall per rolling 24 hours. [Open a saved Linear plan](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal) without starting a run.
+All four developer-owned apps connected. Slack and Shopify still masked permission failures, so I added action-level checks.
+
+Only four of 14 original Asana failures became passes. I corrected the [saved example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) after all 24 creation plans required deletion permission. [Review the evidence](docs/product-case-study.md#11-product-validation-and-evaluation).
+
+All guides remain **Unverified**. Managed OAuth and production approvals remain untested end to end. [Activation](docs/product-case-study.md#6-product-goals-and-success-metrics) requires a successful action.
 
 ## 4. Run Locally
 
-Use Node.js 22.13 or later. From the repository root, run
+Use Node.js 22.13 or later.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The four curated guides need no keys or database. For simulated research, use `npm run dev:simulated` instead of `npm run dev` and open [localhost:3200](http://localhost:3200).
+Open [localhost:3000](http://localhost:3000). Curated guides need no credentials. For simulation, replace `npm run dev` with `npm run dev:simulated` and open [localhost:3200](http://localhost:3200).
 
 [Live research setup](docs/live-research.md) · [Technical decisions](docs/technical-decisions.md) · [Evidence checks](docs/research-reliability.md)

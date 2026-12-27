@@ -1,15 +1,10 @@
 # OAuth Guide for Composio
 
-[Back to README](../README.md) · [Live application](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [Source repository](https://github.com/dumuku/composio-oauth-guide)
+[**Back to README**](../README.md) · [**Live demo**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Source repository**](https://github.com/dumuku/composio-oauth-guide)
 
-## Product Case Study
+**Can a developer skip OAuth registration?** Across 84 configurations, the guide recommended skipping registration in 18, required a developer-owned app in 33 and flagged uncertain coverage in 33. I designed the product to explain what would change that decision.
 
-| Focus | Sections |
-|---|---|
-| Strategy and customer needs | [Executive summary](#1-executive-summary) · [Problem](#2-problem-statement) · [Segments](#3-customer-segmentation-and-prioritization) · [Journey](#4-current-user-journey-and-pain-points) |
-| Product development | [Research](#5-product-discovery-and-research) · [Metrics](#6-product-goals-and-success-metrics) · [Experience](#7-proposed-solution-and-product-experience) · [Decisions](#8-key-product-decisions-and-trade-offs) · [Priorities](#9-mvp-scope-and-prioritization) |
-| AI and evaluation | [Agent strategy](#10-ai-agent-strategy) · [Results](#11-product-validation-and-evaluation) · [Limitations](#12-limitations-and-risks) |
-| Next steps | [Roadmap](#13-product-roadmap) · [Demo and setup](#14-getting-started-and-supporting-documentation) |
+[Customer problem](#2-problem-statement) · [Hands-on research](#5-product-discovery-and-research) · [Product decisions](#8-key-product-decisions-and-trade-offs) · [AI strategy](#10-ai-agent-strategy) · [Evaluation results](#11-product-validation-and-evaluation) · [Roadmap](#13-product-roadmap) · [Setup](#14-getting-started-and-supporting-documentation)
 
 ## 1. Executive Summary
 
@@ -83,534 +78,211 @@ The strategic objective is to **improve developer activation, reduce integration
 
 ## 2. Problem Statement
 
-**A developer can confirm that Composio supports an application and still be unable to commit to a launch date.**
+A developer finds an application in Composio’s toolkit directory. Before promising a launch date, the team needs to know whether one connection can perform every required action and who can authorize access.
 
-Integration feasibility depends on the required capabilities, authentication options, intended audience and provider-specific approval requirements.
+Registering an unnecessary OAuth app wastes engineering time. Assuming managed coverage without checking permissions can force a team to repeat setup or revise a customer commitment.
 
-Today, developers must independently consolidate this information across provider documentation, developer consoles, Composio documentation and approval policies.
-
-### Business Implications
-
-| Developer challenge | Potential business impact |
-|---|---|
-| Limited visibility into integration feasibility | Inaccurate resource allocation |
-| Unnecessary OAuth registration | Increased engineering effort |
-| Unanticipated approval requirements | Delayed product launches |
-| Incorrect permission configuration | Implementation rework |
-| Inadequate functional validation | Unreliable agent performance |
-
-### Opportunity for Composio
-
-Composio simplifies how AI agents interact with external applications. An opportunity exists to extend this value proposition into **integration discovery, feasibility assessment and implementation planning**.
-
-My hypothesis is that resolving these uncertainties earlier can improve the conversion of developers from integration discovery to successful implementation.
+**Where I’d put this in Composio.** I’d introduce the guide on the toolkit page, carry the chosen actions into authentication setup and end with a test of the first intended operation. The business question is whether more developers reach that operation successfully.
 
 ## 3. Customer Segmentation and Prioritization
 
-I segmented customers based on **who will ultimately use the integration**, as this directly influences authentication requirements, implementation complexity and approval dependencies.
+I’d prioritize **teams moving a working prototype into customer-facing deployment**. They face the greatest change in distribution requirements and may already have made a delivery commitment. This is a hypothesis about the consequences of delay. I haven’t measured demand or revenue by segment.
 
-### Customer Segments
-
-| Parameter | Individual developers | Internal development teams | Customer-facing product teams |
-|---|---|---|---|
-| **Primary objective** | Validate an idea | Enable organizational adoption | Launch a commercial integration |
-| **Intended audience** | Self | Employees | External customers |
-| **Primary constraint** | Setup effort | Administrative restrictions | Provider approval |
-| **Key decision-maker** | Developer | Developer and administrator | Product, engineering and provider stakeholders |
-| **Primary customer need** | Speed | Organizational feasibility | Launch predictability |
-
-### Prioritization Rationale
-
-The MVP supports all three segments, with particular emphasis on the transition from experimentation to broader deployment.
-
-Three observations informed this decision:
-
-- **Changing approval requirements.** All four curated guides identify additional administrative considerations when moving from personal to internal deployment using developer-owned OAuth.
-- **Changing authentication requirements.** Capability selection altered the recommended authentication route in two of the four applications.
-- **Customer lifecycle continuity.** The same developer can progress through all three segments as their product matures.
-
-The segmentation reflects differences in integration requirements. Relative market size and customer demand across these segments remain to be validated.
+| Segment | Decision to support | Evidence from the guides |
+|---|---|---|
+| Customer-facing teams | Can an external customer connect? | Shopify distinguishes a single-merchant installation from public distribution. |
+| Internal teams | Who can authorize rollout? | All four developer-owned routes flag administrator or owner involvement for internal use. |
+| Individual developers | What’s the minimum access for a test? | One Slack permission was enough to list channels in my test. |
 
 ## 4. Current User Journey and Pain Points
 
-The existing OAuth integration journey involves multiple decisions distributed across different platforms and stakeholders.
+**Discover a toolkit → Choose authentication → Configure access → Obtain approval → Execute an action**
 
-### Current Developer Journey
-
-**Discovery → Feasibility → Registration → Configuration → Approval → Validation**
-
-| Stage | Developer activity | Key pain point | Potential impact |
-|---|---|---|---|
-| Discovery | Identify available integrations | Limited capability-level visibility | Incorrect integration selection |
-| Feasibility | Evaluate authentication options | Uncertainty around managed OAuth coverage | Unnecessary engineering effort |
-| Registration | Create a provider application | Inconsistent registration workflows | Longer setup time |
-| Configuration | Configure permissions and credentials | Complex permission mapping | Excessive or insufficient access |
-| Approval | Navigate administrative and provider reviews | Unpredictable dependencies | Delayed deployment |
-| Validation | Execute intended operations | Misleading success responses | Functional failures |
-
-### Highest-Priority Intervention Points
-
-I identified two stages where product intervention could deliver the greatest value.
-
-| Intervention | Product opportunity | Intended outcome |
+| Where teams lose time | Intervention | Outcome to measure |
 |---|---|---|
-| **Before implementation** | Surface feasibility, permissions, effort and approval dependencies | Better planning and fewer avoidable setup steps |
-| **Before deployment** | Validate intended capabilities and diagnose failures | Higher confidence in integration readiness |
-
-These two intervention points informed the product's core experience — **assess before implementing and validate before deploying.**
+| Choosing the wrong OAuth route | Compare permissions before registration | Fewer restarts |
+| Discovering approvals late | Name the owner and separate waiting time from work | Fewer unexpected blockers |
+| Treating a connection as proof of success | Verify the intended action and expected result | More working integrations |
 
 ## 5. Product Discovery and Research
 
-### Research Methodology
+I used agents to attempt real setup with developer-owned apps. I selected four providers to investigate permissions, workspace policy, production verification and distribution. These observations informed product design. They do not establish how often developers encounter each problem.
 
-I conducted hands-on OAuth investigations across four applications, deliberately selected to represent different integration challenges.
-
-| Application | Primary research objective |
-|---|---|
-| **GitHub** | Establish a baseline for OAuth registration and permission management |
-| **Slack** | Investigate workspace permissions and administrative dependencies |
-| **Gmail** | Understand sensitive permissions and production verification |
-| **Shopify** | Investigate application distribution, configuration and functional validation |
-
-AI agents assisted with documentation research, application configuration, permission mapping and functional testing. Human intervention was required for account-specific decisions, authentication and consent.
-
-### Key Research Findings
-
-| Application | Evidence | Product decision |
+| Investigation | What the agent did | Where I took over |
 |---|---|---|
-| **GitHub** | Seven permissions remained visible despite being cleared during configuration. The underlying cause remains unresolved. | Include granted-permission verification. |
-| **Slack** | A restricted operation returned HTTP 200 alongside a missing-permission error. | Validate operation-level outcomes alongside response status. |
-| **Gmail** | A test account connected in approximately 17 minutes. Production verification remained outstanding. | Separate active engineering effort from external approval time. |
-| **Shopify** | A checkout operation reported zero results while provider logs revealed an authorization failure. | Include functional validation and provider-specific troubleshooting. |
+| [Slack](../guides/slack.json) | Reused an existing app, configured the redirect, reduced 47 preselected scopes to one and ran two checks. | Entered the client secret and granted consent. |
+| [GitHub](../guides/github.json) | Cleared seven scopes and handled a client secret with my permission. | Signed in and authorized secret generation. I subsequently reserved credential handling for developers in the product. |
+| [Gmail](../guides/gmail.json) | Enabled the API, added a test user, removed 11 preselected scopes and ran two checks. | Completed account verification, entered the secret and granted consent. |
+| [Shopify](../guides/shopify.json) | Created the app, removed 35 of 36 preselected scopes and checked four read-only operations against provider logs. | Prepared the trial store, entered credentials and installed the app. |
 
-### Cross-Application Insights
+### What Changed in the Product
 
-| **4/4** | **3/4** | **2/4** |
-|:---:|:---:|:---:|
-| Successful OAuth connections | Applications where restricted operations were tested and denied | Applications exhibiting misleading success responses |
+**All four connections succeeded. Two exposed misleading responses.** Slack returned HTTP 200 with a missing-permission error. Shopify confirmed zero products, but a checkout count of zero concealed an access denial. I added operation-specific tests and recovery steps.
 
-The investigations established three principles that shaped the product.
-
-**1. Integration complexity is contextual.**  
-The same application can require different authentication routes, permissions and approvals depending on the intended use case.
-
-**2. Authentication and functional readiness are distinct milestones.**  
-A successful connection provides insufficient evidence that an agent can perform its intended operations.
-
-**3. Engineering effort and delivery timelines must be assessed separately.**  
-External approvals can materially influence launch timelines, even when technical implementation is straightforward.
-
-### Research Limitations
-
-The hands-on investigations covered developer-owned OAuth applications. Managed OAuth coverage and production approval requirements were assessed through documentation and remain unverified through end-to-end execution.
-
-The four applications represent deliberately selected research cases. Their findings inform product design but cannot establish prevalence across the broader integration ecosystem.
+GitHub still displayed seven scopes after we cleared them. The cause remains unresolved, so the guide asks developers to inspect the actual grant. Gmail connected in about 17 minutes for a test user. Production timing remained unknown, so the guide separates active work from approval waits.
 
 ## 6. Product Goals and Success Metrics
 
-The primary objective is to **increase the proportion of developers who independently progress from integration discovery to successful implementation.**
+**Independent task success** is my primary measure of guide usefulness. It is an early indicator of activation. A developer who identifies a legitimate blocker and takes the right next step can succeed at planning without activating an integration.
 
-### Primary Success Metric
-
-**Independent Task Success Rate** — The percentage of developers who independently identify a viable integration route or legitimate blocker and successfully complete the appropriate next step.
-
-### Success Measurement Framework
-
-| Business objective | Success metric | Measurement |
-|---|---|---|
-| Developer activation | Independent task success rate | Percentage of tasks completed without assistance |
-| Time to value | Time to first successful integration | Median time from setup initiation to successful execution |
-| Developer retention | Integration abandonment rate | Percentage of feasible integrations abandoned, excluding pending approvals |
-| Product reliability | Critical guidance error rate | Percentage of evaluated guides containing materially incorrect recommendations |
-
-### Validation Strategy
-
-I would establish a baseline by comparing developers completing equivalent integration tasks across two groups.
-
-| Control group | Treatment group |
+| Proposed metric | Definition |
 |---|---|
-| Existing provider and Composio documentation | OAuth Guide for Composio |
+| Independent task success | Share of assigned tasks where the developer chooses a viable route or identifies a verified blocker, then takes the correct next step unaided |
+| Developer activation | Share of developers with feasible tasks who execute the intended action successfully within the study window |
+| Time to value | Median time from setup start to first successful operation, with approval waits reported separately |
+| Abandonment | Share of feasible attempts abandoned during setup, excluding pending approvals |
+| Critical guidance error rate | Share of reviewed plans with an error that could block launch, request unnecessary access or misreport success |
 
-The study would cover all three customer segments, with separate reporting for successful integrations and legitimate blockers.
-
-Initial guidance quality has been evaluated. Customer-facing performance metrics remain to be validated. Quantitative improvement targets would be established after measuring baseline performance.
+I’d assign equivalent tasks across all three segments to two groups, one using the guide and one using provider and Composio documentation alone. I’d compare outcomes by audience and report blocked tasks separately. **Customer impact remains unmeasured.**
 
 ## 7. Proposed Solution and Product Experience
 
-I designed the product around two complementary needs — **making an informed integration decision and executing that decision independently.**
+Select the app, actions and audience. The guide compares OAuth routes, identifies approval owners and shows how to configure, test and share the plan.
 
-### Product Experience
+![Slack recommendations for an internal team before and after adding canvas creation.](images/slack-comparison.png)
 
-| Phase | Customer experience | Product output |
-|---|---|---|
-| **01. Discover** | Search for an application | Existing guide or live AI research |
-| **02. Personalize** | Select capabilities and intended audience | Contextual integration assessment |
-| **03. Decide** | Compare authentication options | Recommended route, effort, approvals and blockers |
-| **04. Implement** | Follow personalized instructions | Registration, configuration and authorization |
-| **05. Validate** | Test intended operations | Functional verification and troubleshooting |
+| Slack requirements for the same team | Route | Estimated active work |
+|---|---|---:|
+| [Read public channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) | Managed OAuth | 5–15 min |
+| [Also create canvases](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) | Developer-owned OAuth | 15–45 min |
 
-Each personalized guide is shareable through a URL, enabling collaboration between developers, administrators and other stakeholders.
-
-### Personalization in Practice
-
-Consider an internal team building a Slack integration.
-
-| Parameter | Scenario A | Scenario B |
-|---|---|---|
-| Application | Slack | Slack |
-| Intended audience | Internal team | Internal team |
-| Required capabilities | Read public channels | Read public channels and create canvases |
-| Recommended authentication | Composio Managed OAuth | Developer-owned OAuth |
-| Estimated engineering effort | **5–15 minutes** | **15–45 minutes** |
-| Workspace approval | Conditional | Conditional |
-| Custom registration | Unnecessary | Required |
-
-The additional capability requires a permission unavailable through the documented managed configuration.
-
-**A single change in product requirements alters the authentication strategy and estimated implementation effort.** Surfacing this dependency during planning enables teams to make informed decisions about scope, resources and delivery timelines.
-
-*Engineering estimates exclude external approval waiting periods.*
-
-[**Explore Scenario A**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) · [**Explore Scenario B**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal)
+Canvas creation requires `canvases:write`, absent from the managed configuration documented in the guide. The team can defer that feature or register its own app. The ranges estimate work from setup steps and the assisted investigation. Neither is a measured end-to-end duration. Workspace approval may add time to either route.
 
 ## 8. Key Product Decisions and Trade-offs
 
-### Quantitative Assessment
+I checked the [recommendation rules](../lib/route.ts) for every nonempty action combination and audience in the four guides. **4 apps × 7 action combinations × 3 audiences = 84 configurations.**
 
-I evaluated the product's recommendation logic across all possible configurations supported by the curated library.
+| Application | Managed sufficient | Own app required | Managed coverage uncertain |
+|---|---:|---:|---:|
+| Slack | 9 | 12 | 0 |
+| GitHub | 9 | 0 | 12 |
+| Gmail | 0 | 0 | 21 |
+| Shopify | 0 | 21 | 0 |
+| **Total** | **18** | **33** | **33** |
 
-**4 applications × 7 capability combinations × 3 customer segments = 84 configurations**
+These are modeled configurations. They carry equal weight here, regardless of actual customer demand.
 
-| **18** | **33** | **33** |
-|:---:|:---:|:---:|
-| Managed OAuth sufficient | Developer-owned OAuth required | Managed OAuth coverage uncertain |
-| 21.4% | 39.3% | 39.3% |
-
-These results reflect the current recommendation rules and curated evidence. They do not represent customer demand or measured integration success rates.
-
-### Product Decisions
-
-| Product decision | Supporting evidence and rationale | Trade-off |
-|---|---|---|
-| **Contextual recommendations** | Authentication recommendations changed with capability selection in 2 of 4 applications. | Additional customer input before receiving guidance |
-| **Prefer managed OAuth when sufficient** | 18 configurations supported managed authentication without custom registration. | Requires reliable permission coverage data |
-| **Treat every selected capability as mandatory** | Managed OAuth provided partial coverage in 9 configurations. | Customers must deselect optional capabilities to explore alternatives |
-| **Explicitly communicate uncertainty** | Managed coverage remained unconfirmed in 33 configurations. | Some decisions require further investigation |
-| **Separate engineering effort from approval time** | All four applications exhibited audience-dependent approval requirements. | Overall delivery estimates may remain conditional |
-| **Research once, personalize through rules** | A hosted research run took 182 seconds. Subsequent retrieval required no additional model calls. | Stored research requires periodic revalidation |
-
-### Key Strategic Decision
-
-Approximately **39% of supported configurations contained uncertainty around managed OAuth coverage**.
-
-This reinforced the importance of evidence transparency as a core product requirement. The product distinguishes between confirmed limitations, supported capabilities and unresolved requirements so developers can make informed decisions without assuming unsupported functionality.
+- **Prefer managed OAuth when sufficient.** This avoids registration in 18 configurations. I keep both routes visible so developers can assess the cost of owning an app.
+- **Treat every selected action as required.** Nine Slack configurations had partial managed coverage. Developers must remove optional actions to explore a simpler route.
+- **Expose uncertainty.** All 33 unresolved cases came from Gmail and GitHub. I’d verify those managed grants first. Recommending a documented custom path is different from proving it’s mandatory.
 
 ## 9. MVP Scope and Prioritization
 
-Given the assignment's time constraints, I prioritized functionality based on three criteria.
-
-- **Customer impact** — Does it materially improve an integration decision?
-- **Risk reduction** — Does it prevent implementation failures or unexpected delays?
-- **Scalability** — Does it support expansion beyond the initial application library?
-
-### MVP Prioritization
-
-| Priority | Feature | Data-backed rationale |
+| Priority | Investment | Reason |
 |---|---|---|
-| **P0** | Personalized integration assessment | 84 distinct configurations across four applications |
-| **P0** | Authentication route comparison | 18 configurations supported managed OAuth, while 33 required custom registration |
-| **P0** | Approval and effort assessment | All four applications exhibited audience-dependent approval requirements |
-| **P0** | Guided setup and functional validation | 2 of 4 investigations exposed misleading success responses |
-| **P0** | Live AI-powered research | Enables coverage beyond the curated library and supports the 100-application objective |
-| **P0** | Evidence and reliability | 33 configurations contained unresolved managed coverage |
-| **P1** | Shareable integration plans | Supports coordination between developers and administrative stakeholders |
+| P0 | Personalized route and approval assessment | The recommendation varied by action in two guides. Approval guidance varied by audience in all four. |
+| P0 | Registration, approval and functional checks | Two investigations surfaced misleading success signals. |
+| P0 | Live research, citations and reusable guides | Customers need a path when the app falls outside the curated library. |
+| P1 | Shareable configurations | The developer and the person approving access can review the same requirements. |
 
-### Deliberately Deferred
-
-| Feature | Reason for deferral | Prioritization trigger |
-|---|---|---|
-| 100 curated applications | Establish research reliability before scaling | Consistent guidance quality and demonstrated demand |
-| Exhaustive capability coverage | Increased research and maintenance requirements | Recurring unsupported capability requests |
-| Mandatory and optional capabilities | Additional decision complexity | Evidence of customers compromising on functionality |
-| Advanced permission configuration | Increased configuration complexity | Demand from experienced developers |
-| Persistent setup and approval tracking | Requires additional account and state management | Measurable abandonment during multi-session setups |
-| Automated OAuth registration | Credential handling and provider-specific dependencies | Proven registration friction and appropriate safeguards |
-
-### Prioritization Rationale
-
-The initial AI research evaluation identified **5 failed and 21 incomplete checks across 57 comparable criteria** in the revised output.
-
-Expanding the application library prematurely would increase the volume of guidance requiring verification and maintenance.
-
-I therefore prioritized **reliability first, coverage second and automation third** — establishing the quality of the core product experience before scaling its reach and execution capabilities.
+I deferred manual scope editing, persistent progress and automatic registration. I’d prioritize them only after observing where customers lose time or abandon setup.
 
 ## 10. AI Agent Strategy
 
-The strategic opportunity for AI lies in reducing the research effort required to understand, document and maintain OAuth integrations across hundreds of applications.
+**Research once per application. Personalize through rules.** Each curated guide supports 21 combinations of actions and audiences. Recalculating a plan or reopening a saved guide requires no additional model call.
 
-I adopted a hybrid approach that combines **AI-led research, deterministic decision-making and human oversight.**
-
-### 10.1 Division of Responsibilities
-
-| Stakeholder | Responsibility |
-|---|---|
-| **AI agent** | Application discovery, documentation research, permission mapping and guide generation |
-| **Application logic** | Authentication recommendations, feasibility assessment, difficulty and effort estimation |
-| **Developer** | Credential management, consent, configuration and functional validation |
-| **External stakeholders** | Administrative authorization and provider approval |
-
-This separation enables scalable research while maintaining consistency in product recommendations and human control over sensitive decisions.
-
-### 10.2 Research Workflow
-
-**Discovery → Investigation → Consolidation**
-
-| Stage | Objective | Decision criteria |
+| Stage | What the agent does | How the product handles risk |
 |---|---|---|
-| **01. Discovery** | Establish application identity, OAuth eligibility and Composio availability | Resolve ambiguous names. Stop when OAuth support is absent or cannot be confirmed. |
-| **02. Investigation** | Research capabilities, permissions, registration requirements and approval policies | Establish evidence for each material requirement. Distinguish workspace approval from provider review and marketplace listing. |
-| **03. Consolidation** | Reconcile findings and generate a structured, reusable guide | Validate consistency, attempt one targeted correction when needed and surface unresolved requirements. |
+| Identify | Confirm app identity, OAuth support and Composio availability. | Resolve ambiguous names before continuing. Stop if OAuth support cannot be established. |
+| Investigate | Research actions, scopes, registration, workspace policies and review requirements. | Distinguish provider approval from workspace distribution and marketplace listing. |
+| Consolidate | Produce a sourced guide with prerequisites, blockers and action-level tests. | Allow one targeted correction. Flag weak claims and leave unsupported deadlines unknown. |
 
-### 10.3 Evidence and Reliability
+The hosted workflow uses **Gemini 3.6 Flash and Tavily**, with four model steps including the correction and a 280-second deadline. Rules calculate the route, coverage and effort. Developers handle credentials, consent and final testing. The research agent does not register apps or connect accounts.
 
-I introduced four evidence classifications to communicate the confidence behind recommendations.
+I distinguish **tested**, **documented**, **inferred** and **uncertain** claims. Inference is limited to curated guides. A complete guide can still contain unsupported instructions. All guides retain **Unverified** status pending review.
 
-| Classification | Definition |
-|---|---|
-| **Tested** | Validated through hands-on investigation |
-| **Documented** | Supported by authoritative documentation |
-| **Inferred** | Reasoned conclusion based on available evidence, limited to curated guides |
-| **Uncertain** | Insufficient, unavailable or conflicting evidence |
-
-Generated guides undergo automated structural, logical and evidence checks. They remain **Unverified** until reviewed.
-
-For example, the product checks the pages the agent actually opened. If those pages do not support a proposed approval window, the guide leaves the timeline unknown. A reviewer still needs to determine whether the source applies to the customer's specific distribution model.
-
-### 10.4 Scalability and Operating Efficiency
-
-The underlying product strategy is to **research once and personalize on demand.**
-
-| Operating parameter | MVP implementation |
-|---|---|
-| Research model | Gemini 3.6 Flash |
-| Web research | Tavily |
-| Maximum model steps | 4, including one correction |
-| Research timeout | 280 seconds |
-| Configurations supported per curated application | 21 |
-| Additional model calls for personalization | 0 |
-| Additional model calls for saved-guide retrieval | 0 |
-
-Reusing research avoids repeated generation costs and latency while introducing an ongoing requirement for source monitoring and content revalidation.
-
-[Technical architecture](technical-decisions.md) · [Research reliability framework](research-reliability.md)
+[Research workflow](technical-decisions.md) · [Evidence checks](research-reliability.md)
 
 ## 11. Product Validation and Evaluation
 
-I evaluated the product across three dimensions.
+### 11.1 What Changed Between Asana Runs
 
-| Evaluation dimension | Objective | Status |
+I selected Asana because it was outside the curated library. I reviewed the original saved guide, revised the research instructions and publication checks, then generated a fresh guide using the same requested model and domain.
+
+| Original problem | Intervention | What I saw in the fresh guide |
 |---|---|---|
-| **Integration validation** | Compare documented requirements against actual OAuth behavior | Completed across four applications |
-| **AI research quality** | Assess accuracy, completeness and actionability of generated guidance | Initial evaluation completed |
-| **Operational reliability** | Validate live generation, failure recovery and research reuse | Hosted workflow tested |
+| A profile lookup stood in for task validation. | Require a separate test for each action and check for unrelated operations. | The read test checked a known task’s ID and title. The creation test still required deletion. |
+| A response target became a 5–7 business-day approval estimate. | Require retrieved provider text to support a final decision window. | The guide left the approval deadline open. |
+| Setup delegated credential handling to an agent. | Flag secret-handling instructions for correction and reserve credential entry for the developer. | The revised instructions kept the secret with the user. |
 
-### 11.1 AI Research Quality Evaluation
+The first run used four model requests including a retry. The fresh run used four including a correction. Searches rose from eight to ten. Both runs opened 12 pages. Live evidence, retry behavior and measurement conditions differed, so I cannot isolate the effect of any individual change.
 
-I selected Asana, an application outside the curated library, to evaluate whether the agent could generate actionable guidance for an unfamiliar application.
+### 11.2 Results and Release Decision
 
-I reviewed the developer-facing outputs before manual edits against **60 criteria**, including application identification, authentication requirements, permission accuracy, approval processes, evidence quality and functional validation.
+I applied the same 60 criteria to both developer-facing outputs before manual edits. The revised guide dropped update and standalone deletion. I excluded the three affected checks from both totals and gave no credit for reduced scope.
 
-The revised guide dropped task updates and standalone deletion. I excluded the three affected checks from both outputs, leaving **57 comparable checks**. Removing a capability earned no credit.
-
-| Evaluation outcome | Original | Revised | Change |
-|---|---:|---:|---:|
-| Passed | 21 | 25 | +4 |
-| Failed | 14 | 5 | −9 |
-| Incomplete | 16 | 21 | +5 |
-| Unknown | 6 | 6 | 0 |
-| **Total comparable checks** | **57** | **57** | **0** |
-| Generation time | 130 s | 188 s | +58 s |
-
-| **64.3%** | **19.0%** | **44.6%** |
-|:---:|:---:|:---:|
-| Reduction in failed checks | Increase in passed checks | Increase in generation time |
-
-*Relative changes between two outputs for one application.*
-
-### Interpretation
-
-**Only four of the 14 original failures became passes.** Seven became incomplete answers and three remained failures. Two previously incomplete checks became failures.
-
-The revised guide removed some incorrect instructions, including an unsupported approval timeline. The increase in incomplete answers limits how much confidence I can place in the reduction in failures. This pilot cannot establish a general improvement in research quality.
-
-### 11.2 Findings That Influenced Product Decisions
-
-I reviewed seven action combinations across three audiences and two authentication routes.
-
-| **42/42** | **24/24** | **4/5** |
-|:---:|:---:|:---:|
-| Permission summaries contained the expected permissions | Task-creation plans required an additional deletion permission | Remaining failures associated with the same validation issue |
-
-The guide correctly identified the permissions required to create a task but instructed developers to delete it as part of validation. A developer could create the task successfully and still fail the guide's test.
-
-| Finding | Corrective action |
-|---|---|
-| Validation introduced unnecessary permissions | Verify task creation using the returned identifier and title in the provider interface. |
-| Cleanup required additional authorization | Leave optional cleanup to the project owner. |
-| Consent preceded workspace eligibility checks | Confirm workspace access before authorization. |
-
-I applied these changes to the [saved Asana example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/). The scores above describe the outputs before those edits. I did not execute live Asana operations. A general fix across newly generated guides remains unverified.
-
-**Product implication.** Evaluation must assess whether developers can complete every instruction using only the permissions recommended by the product.
-
-### 11.3 Live Research and Operational Performance
-
-I tested the deployed experience using Linear, an application outside the curated library.
-
-| Parameter | First attempt | Second attempt |
+| Outcome | Original | Revised |
 |---|---:|---:|
-| Generation time | 69 seconds | 182 seconds |
-| Outcome | Failed | Partial guide generated |
-| Tavily credits reported | 13 | 12 |
-| Sources included in generated guide | — | 5 |
+| Passed | 21 | 25 |
+| Failed | 14 | 5 |
+| Incomplete | 16 | 21 |
+| Unknown | 6 | 6 |
+| **Comparable checks** | **57** | **57** |
+| Observed time to result | 130 s | 188 s |
 
-The first attempt failed after two temporary service errors consumed half the available model calls. I separated retry handling from research execution to address this failure.
+**I withheld verification.** Of 14 original failures, four passed, seven became incomplete and three still failed. Two previously incomplete checks failed. The observed 58-second increase compares a client measurement with an evaluation harness measurement. Neither run establishes typical latency.
 
-The subsequent run completed four model calls, ten searches and twelve page reads. A repeat search retrieved the [saved Linear guide](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal) without initiating another research run.
+### 11.3 What the Score Missed
 
-**Key outcome.** The deployed product demonstrated live guide generation, recovery following a reliability improvement and research reuse. The Linear guide remains partial and unverified. I did not connect a live account or measure monetary generation costs. Two attempts cannot establish typical latency.
+All **42 permission summaries** matched their declared actions. Yet **24 of 24 task-creation plans** told developers to delete the new task, which requires separate permission. That single issue accounted for four of the five remaining failures.
 
-### 11.4 Further Evaluation
+I changed the [saved Asana example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) to verify the returned task ID and title in the provider interface, leave optional cleanup to the owner and confirm workspace access before consent. I did not execute live Asana operations. The correction applies to that example only.
 
-I designed a separate comparative benchmark to assess whether staged research produces better guidance than a single-prompt approach under equivalent conditions.
+**Next release criterion.** Review every setup, validation and cleanup operation against the requested permissions. Hold verification if any required instruction needs undeclared access.
 
-| Benchmark parameter | Scope |
-|---|---:|
-| Applications | 4 |
-| Evaluation checks | 43 |
-| Critical checks | 23 |
-| Research approaches | 2 |
+[All 60 scoring decisions](asana-checks.csv) · [Evaluation report](quality-check.md)
 
-I would consider staged research an improvement only if it achieves all three outcomes.
+### 11.4 Hosted Generation and Reuse
 
-- Fewer critical failures.
-- No increase in incorrect answers.
-- Equal or higher claim accuracy.
+The first Linear attempt stopped after **69 seconds**. Two temporary service errors consumed half the available model calls. I separated retries from research steps.
 
-The comparative benchmark remains pending. The Asana pilot and Linear deployment check are separate from this benchmark.
+The next attempt produced a [partial guide with five sources](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal) in **182 seconds**, using four model calls, ten searches, twelve page reads and twelve reported search credits. A repeat search reopened the saved guide without another research run.
 
-[Evaluation report](quality-check.md) · [Detailed scoring](asana-checks.csv) · [Benchmark methodology](../eval/METHODOLOGY.md)
+This verified the hosted flow and reuse. The guide still flagged unresolved claims. I did not connect a Linear account or measure monetary cost.
 
 ## 12. Limitations and Risks
 
-All guides currently retain an **Unverified** status. Production approvals, broader research accuracy and measurable customer impact remain outside the validated scope of this MVP.
-
-| Risk | Potential business impact | Mitigation strategy |
-|---|---|---|
-| AI-generated inaccuracies | Incorrect implementation decisions | Evidence checks and human verification |
-| Outdated provider documentation | Reduced trust and reliability | Source monitoring and periodic revalidation |
-| Limited managed OAuth testing | Incorrect authentication recommendations | Expand hands-on route validation |
-| Account-specific restrictions | Unexpected implementation blockers | Surface conditional requirements and verification steps |
-| Research latency and cost | Reduced adoption and scalability | Research reuse, usage controls and cost monitoring |
-| Limited customer validation | Misalignment with developer needs | Comparative usability studies |
-| Dependency on external AI services | Interrupted guide generation | Saved-guide availability and failure recovery |
+| Risk | Decision |
+|---|---|
+| Managed access and production approvals remain untested end to end. | Verify high-demand routes against authorized accounts before claiming readiness. |
+| A stale source can affect every plan for an app. | Prioritize changed scopes, distribution rules and review timelines for revalidation. |
+| One application cannot establish comparative research quality. | Run the pending [paired benchmark](../eval/METHODOLOGY.md) across 43 checks, including 23 critical checks. |
+| Quotas and regional availability can interrupt research. | Preserve saved guides and surface incomplete results explicitly. |
 
 ## 13. Product Roadmap
 
-**Establish Reliability → Expand Coverage → Automate Execution**
+### First — Establish Reliability
 
-### Phase 1 — Establish Reliability
+I’d prioritize the unresolved Gmail and GitHub grants and the permissions needed by validation steps. I’d adopt the staged workflow over a single prompt only if the paired benchmark shows fewer critical failures, no additional wrong answers and equal or better claim accuracy.
 
-| Initiative | Success measure |
-|---|---|
-| Complete comparative research evaluation | Critical failure rate and claim accuracy |
-| Resolve permission and validation inconsistencies | Reduction in critical guidance errors |
-| Validate managed OAuth recommendations | Verified authentication coverage |
-| Conduct developer usability studies | Independent task success rate |
-| Establish human verification processes | Percentage of reviewed guides meeting quality requirements |
+### Next — Scale Toward 100 Applications
 
-### Phase 2 — Scale to 100 Applications
+I’d rank apps by unsuccessful searches and repeated requests, then expand in reviewed batches. I’d use unsupported actions and recurring policy exceptions to decide which capabilities and customer segments to add.
 
-I would prioritize application expansion using four demand and feasibility signals.
+**Illustrative capacity scenario.** I used the successful Linear run as a single example to estimate the workload for 100 new guides.
 
-- Frequency of unsuccessful application searches.
-- Developer demand and integration requests.
-- Registration and approval complexity.
-- Availability of authoritative documentation.
+| Resource | One observed run | 100 equivalent runs |
+|---|---:|---:|
+| Model calls | 4 | 400 |
+| Web searches | 10 | 1,000 |
+| Page reads | 12 | 1,200 |
+| Tavily credits | 12 | 1,200 |
+| Sequential generation time | 182 seconds | 5 hours 3 minutes 20 seconds |
 
-I’d research applications in controlled batches, evaluate them against the established quality criteria and review each guide before marking it verified.
+The estimate excludes failures, quota delays, human review and maintenance. With the demo capped at 12 starts per rolling 24 hours, the 100th attempt could start no earlier than day nine. I’d track **review minutes and cost per verified guide** before committing to a rollout schedule.
 
-| Scalability metric | Business objective |
-|---|---|
-| Cost per verified guide | Operational efficiency |
-| Review effort per application | Scalability |
-| Critical guidance error rate | Reliability |
-| Guide freshness | Long-term maintainability |
-| Search-to-guide conversion | Coverage effectiveness |
+### Then — Automate Repeated Work
 
-### Phase 3 — Improve Integration Completion
-
-| Proposed enhancement | Customer value |
-|---|---|
-| Expanded capabilities and customer segments | Broader use case coverage |
-| Mandatory and optional capability selection | Greater flexibility in integration planning |
-| Persistent setup progress | Continuity across multiple sessions |
-| Approval tracking | Visibility into outstanding dependencies |
-| Assisted OAuth registration | Reduced manual configuration effort |
-
-Investment in these capabilities would be informed by observed customer behavior, recurring setup friction and measurable abandonment patterns.
+If approval waits drive abandonment, I’d prioritize saved progress and reminders. If developers repeatedly restart registration, I’d prioritize assisted setup while keeping credentials and consent with the developer.
 
 ## 14. Getting Started and Supporting Documentation
 
-### 14.1 Explore the Product
+[Live application](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [Source repository](https://github.com/dumuku/composio-oauth-guide) · [Local setup](../README.md#4-run-locally)
 
-[**Launch OAuth Guide for Composio**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Source repository**](https://github.com/dumuku/composio-oauth-guide)
+1. Compare the two [Slack scenarios](#7-proposed-solution-and-product-experience) and inspect the setup responsibilities.
+2. Enter a public app name or domain. Select **Find app**, then **Research OAuth setup** for an unfamiliar app. Keep the tab open for up to 280 seconds.
+3. Review sources, unresolved claims and approval owners. Select **Share** to preserve the plan.
 
-### 14.2 Recommended Demonstration Scenarios
+Live research is region-dependent and limited to 5 starts per visitor and 12 overall per rolling 24 hours. The [Linear result](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal) and [reviewed Asana example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) are available without starting another run.
 
-| Scenario | What to evaluate |
-|---|---|
-| [Slack — Managed OAuth](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) | Authentication recommendation when managed coverage is sufficient |
-| [Slack — Developer-owned OAuth](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) | Impact of an additional capability on implementation requirements |
-| [Asana — Reviewed AI-generated guide](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) | Generated guidance incorporating manual corrections |
-| [Linear — Live research output](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal) | Reusable research, supporting evidence and unresolved requirements |
-
-### 14.3 Generate a Guide for an Unfamiliar Application
-
-1. Enter a public application name or website.
-2. Select **Find app**.
-3. Select **Research OAuth setup** if no existing guide is available. Keep the tab open while the agent works.
-4. Review the generated guide, supporting evidence and outstanding uncertainties.
-5. Personalize and share the integration plan.
-
-Live research is subject to regional availability and free service quotas. The demonstration supports five research starts per visitor and twelve overall per rolling 24 hours.
-
-### 14.4 Local Setup
-
-Use Node.js 22.13 or later. From the repository root, run
-
-```bash
-npm ci
-npm run dev
-```
-
-Open [localhost:3000](http://localhost:3000). The four curated guides require no API credentials or database configuration.
-
-For simulated research, use the following command instead of `npm run dev`.
-
-```bash
-npm run dev:simulated
-```
-
-Open [localhost:3200](http://localhost:3200).
-
-### 14.5 Supporting Documentation
-
-| Document | Contents |
-|---|---|
-| [Technical architecture](technical-decisions.md) | Technology selection, architecture and deployment |
-| [AI research reliability](research-reliability.md) | Evidence validation and correction mechanisms |
-| [Evaluation report](quality-check.md) | Research findings, quality improvements and limitations |
-| [Detailed evaluation results](asana-checks.csv) | All 60 evaluation criteria and scoring decisions |
-| [Evaluation methodology](../eval/METHODOLOGY.md) | Comparative benchmark and decision criteria |
-| [Live research configuration](live-research.md) | Environment configuration and research requirements |
+[Local live research configuration](live-research.md) · [Architecture and deployment](technical-decisions.md) · [Research reliability](research-reliability.md)
