@@ -66,13 +66,11 @@ Each plan compares Composio Managed OAuth with registering an app, separates han
 
 ## 2. Try the Product
 
-**Compare two Slack plans.** [Reading public channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) can use managed OAuth (**5–15 min**). [Adding canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) requires `canvases:write`, so the guide recommends registering an app (**15–45 min**). Both estimates exclude approval waits.
+[**Open OAuth Guide for Composio**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/)
 
-![Slack plans for the same team. Adding canvas creation changes the recommendation from managed OAuth to a developer-owned app.](docs/images/slack-comparison.png)
-
-**Research a new application.** Enter a public domain in the [live demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) and select **Find app** → **Research OAuth setup**.
-
-**[Open the Cal.com plan](https://oauth-guide-chandra.suedeskink16.chatgpt.site/cal-com?capabilities=read-booking-attendees&audience=external&route=own-app).** The public demo saved this partial guide in **30 seconds**. I reopened the shared link and confirmed it preserved the action, audience and OAuth route. The guide flags seven unconfirmed claims.
+1. Choose an app from the library or search by name or website. For a new app, select **Research OAuth setup**.
+2. Choose the actions your agent needs and who will use it. Select **View integration plan**.
+3. Review the setup steps and approvals. Select **Share** to copy the plan link.
 
 ## 3. Evidence and Limitations
 
