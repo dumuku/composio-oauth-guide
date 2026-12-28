@@ -1,71 +1,98 @@
 # OAuth Guide for Composio
 
-[**Try live research**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Product case study**](docs/product-case-study.md) · [**How I evaluated the agent**](docs/agent-evaluation/README.md) · [**Run locally**](#4-run-locally)
+[**Live Application**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Product Case Study**](docs/product-case-study.md) · [**Agent Evaluation**](docs/agent-evaluation/README.md) · [**Local Setup**](#4-run-locally)
 
-**Can my agent perform this action, who needs to approve it, and how long will setup take?** In [two of four setup investigations](docs/product-case-study.md#5-product-discovery-and-research), Slack and Shopify, the account connected but an action still failed a permission check.
+## 1. Executive Summary
 
-I built a guide that researches an unfamiliar app, then uses the developer’s **intended actions and audience** to recommend a Composio setup route. It separates hands-on effort from approval time and gives the developer a way to test the requested action.
+### The Problem
 
-## 1. What changed after evaluation
+Developers building AI agents often commit to integration timelines before they know which permissions they need, whether they must register an OAuth app or who must approve access. A working prototype can still leave a customer launch blocked.
 
-**Latest: live research now finishes, in about half the time.** Same six unfamiliar apps, same model, first attempts:
+### Target Customers
 
-| | Before | After |
-|---|---:|---:|
-| Guides delivered | 3 of 6 | **6 of 6** |
-| Median time, five planned apps | 40 s | **21 s** |
-| Median input tokens, five planned apps | 64,309 | **19,621** |
-| Guide quality, three comparable apps | 48/100 | 56/100, **below my release gate of 85** |
+I segmented developers by **who will use the integration** because the audience determines who can approve access.
 
-The old version often failed its own checks, then rewrote the whole guide and failed again. Now Google enforces the structure, code fixes small errors, and short outages are retried. AI reviewers scored the guides without knowing the version and still found critical errors, so every generated guide stays unverified. Measured on a local setup before deployment.
+- **Individual developers** need the minimum permissions to test a prototype.
+- **Internal development teams** need to know who can authorize a rollout.
+- **Customer-facing product teams** need to plan for external access, distribution and review.
 
-**A stronger model was not the answer.** With Gemini Helium doing the research, scores on three apps moved from 55 to 57, which is within the noise between reviewers, so I left it out. The next step is to check each action against the permissions it needs. [Causes, scorecard and open errors](docs/agent-evaluation/reliability-optimization.md)
+I prioritized **customer-facing teams** because a late approval requirement can put a committed launch date at risk.
 
-**Earlier rounds**
+### The Solution
 
-| Developer problem | Evidence | Product decision |
-|---|---|---|
-| Research ended without a guide. | **1/6** initial attempts saved a guide. **6/6** follow-up attempts on a different app mix saved partial guides in 38–89 seconds. | Switched models and added a separate setup summary from Composio docs. [Inspect the runs](docs/agent-evaluation/delivery-retest.md) |
-| A creation test also required deletion or archiving. | **60/72 → 0/72** creation plans included the extra operation when replaying the same three guides. | Verify the created item and leave cleanup to the owner. [Compare the instructions](docs/agent-evaluation/README.md#one-decision-in-detail) |
-| A plausible guide gave the wrong next step. | The initial Notion guide scored **55/100**. A broader experimental workflow delivered **0/3** guides. | Held back the experimental changes and kept every guide unverified. [See the scoring rubric](docs/agent-evaluation/evaluation-rubric.md) |
+I built **OAuth Guide for Composio** to help developers assess integration feasibility before committing engineering resources.
 
-**[How five specialist AI review roles informed the release](docs/agent-evaluation/README.md#what-the-five-review-roles-contributed)** · See the 30 evaluation scenarios, the blind comparison of three instruction pairs, and which findings I accepted or rejected.
+**Application + Required Capabilities + Intended Audience**<br>
+↓<br>
+**Personalized, Shareable OAuth Integration Plan**
 
-**What the earlier results mean.** The follow-up used a different mix of apps at a later time. Four runs used isolated storage and two ran on the public demo. All six guides flagged gaps. Delivery improved in this sample. End-to-end correctness and customer impact remain open.
+Each plan compares Composio Managed OAuth with registering an app, separates hands-on effort from approval time and provides step-by-step setup and validation guidance.
 
-## 2. Try the product
+### MVP Scope and Prioritization
 
-**Research an unfamiliar app.** Enter a public domain in the [demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/), choose **Find app**, then **Research OAuth setup**. Review the sources and unresolved questions before choosing actions. A repeat search opens the saved guide.
+| **4** | **12** | **3** | **On demand** |
+|:---:|:---:|:---:|:---:|
+| Curated applications | Capabilities mapped | Customer segments | AI-powered research |
 
-[Explore Airtable](https://oauth-guide-chandra.suedeskink16.chatgpt.site/airtable) · [Explore Figma](https://oauth-guide-chandra.suedeskink16.chatgpt.site/figma) · Both were generated on the public demo. Saved examples use no research quota.
-
-**Compare two plans for the same Slack team.** [Reading channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) can use managed OAuth. [Adding canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) requires `canvases:write`, missing from the documented managed configuration. The recommendation changes to a developer-owned app.
-
-![Slack comparison showing how adding canvas creation changes the recommended OAuth route.](docs/images/slack-comparison.png)
-
-Live research is region-dependent. Keep the tab open for up to 280 seconds. The demo allows five starts per visitor and 12 overall per rolling 24 hours.
-
-## 3. Product decisions and evidence
-
-I prioritized teams moving from a prototype to a customer-facing integration. A route that works for one developer can introduce approval or distribution requirements when customers connect.
-
-| Question | Where to look |
+| MVP priority | Evidence behind the decision |
 |---|---|
-| Who faces the highest cost of delay? | [Customer segments](docs/product-case-study.md#3-customer-segmentation-and-prioritization) · [User journey](docs/product-case-study.md#4-current-user-journey-and-pain-points) |
-| What did real setup attempts reveal? | [Slack, GitHub, Gmail and Shopify investigations](docs/product-case-study.md#5-product-discovery-and-research) |
-| When can developers skip registration? | [84 configurations](docs/product-case-study.md#8-key-product-decisions-and-trade-offs) across four curated apps yielded 18 managed, 33 custom and 33 uncertain recommendations. |
-| How did I decide what to ship? | [Five review roles and 30 scenarios](docs/agent-evaluation/README.md) · [Asana before and after](docs/product-case-study.md#11-product-validation-and-evaluation) |
-| What would I measure next? | [Independent task success and first successful action](docs/product-case-study.md#6-product-goals-and-success-metrics) · [Roadmap](docs/product-case-study.md#13-product-roadmap) |
+| Recommend the simplest viable setup | Of [84 modeled configurations](docs/product-case-study.md#8-key-product-decisions-and-trade-offs), **18** could use managed OAuth, **33** required a developer-owned app and **33** had uncertain coverage. |
+| Identify approvals early | Approval requirements varied by audience in [all four applications](docs/product-case-study.md#5-product-discovery-and-research) for developer-owned OAuth. |
+| Verify the intended action | All four accounts connected. **Slack and Shopify** still returned apparently successful responses that masked permission errors. |
+| Research unfamiliar applications | The agent uses provider and Composio documentation to draft guides beyond the curated library, with sources and gaps visible. |
+
+### Success Measurement
+
+I’d measure success for Composio across four dimensions, with **developer activation** as the primary business outcome.
+
+| Dimension | Success metric | Status |
+|---|---|---|
+| Guidance quality | Guides accepted by a majority of reviewers | Evaluated |
+| Developer activation | Share of developers who complete their intended action on feasible tasks | Proposed |
+| Time to value | Median time to first successful action, separating approval waits | Proposed |
+| Abandonment | Share of feasible setups abandoned, excluding pending approvals | Proposed |
+
+**Evaluation results.** The agent delivered partial guides for **5 of 5** unfamiliar apps, up from **3 of 5**. In a follow-up blind review, AI reviewers accepted **2/5** with caveats against a **4/5** target. Customer impact remains unmeasured.
+
+### Future Scope and Scalability
+
+| Priority | Focus | Rationale |
+|---|---|---|
+| **P0 — Reliability** | Verify permissions for each action | All **33** uncertain configurations came from GitHub and Gmail. I’d start there. |
+| **P1 — Coverage** | Expand toward 100 applications, additional capabilities and customer segments | Use unsuccessful searches and repeated requests to prioritize demand. |
+| **P2 — Automation** | Assist registration and track approvals | Prioritize the steps where developers repeatedly stall or abandon setup. |
+
+*The following sections cover the demo, evidence and limitations. The [full case study](docs/product-case-study.md) details the research, product decisions and roadmap.*
+
+## 2. Try the Product
+
+**Compare two Slack plans.** [Reading public channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) works with managed OAuth. [Adding canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) requires `canvases:write`. Deferring that feature lets the team skip registration. Both estimates exclude approval waits.
+
+![Slack plans for the same team. Adding canvas creation changes the recommendation from managed OAuth to a developer-owned app.](docs/images/slack-comparison.png)
+
+**Research a new application.** Enter a public domain in the [live demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/), select **Find app** → **Research OAuth setup**, or [explore the saved ClickUp plan](https://oauth-guide-chandra.suedeskink16.chatgpt.site/clickup?capabilities=create-task&audience=internal) without using research quota.
+
+## 3. Evidence and Limitations
+
+| What I tested | What changed |
+|---|---|
+| [Hands-on setup](docs/product-case-study.md#5-product-discovery-and-research) across Slack, GitHub, Gmail and Shopify | The agent narrowed 47 Slack permissions to one and listed channels successfully. I handled credentials and consent for Slack. |
+| [Validation instructions](docs/agent-evaluation/README.md#one-decision-in-detail) across three generated guides | I separated creation from cleanup. On replay, plans asking developers to delete or archive an item fell from **60/72 to 0/72**. |
+| [Research efficiency](docs/agent-evaluation/reliability-optimization.md) on five unfamiliar applications | With shorter excerpts and targeted corrections, median time to completion or failure fell from **39.6 to 20.7 seconds**. Median input tokens fell **69%** in local tests. |
+
+**All guides remain unverified.** Three AI reviewers identified a Gong transcript test that lacked the required permission. The final prompt has yet to be rescored. Managed OAuth and production approvals still need end-to-end testing.
 
 ## 4. Run Locally
 
-Use Node.js 22.13 or later.
+Use Node.js 22.13 or later. The four curated guides need no credentials.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Curated guides need no credentials. For simulation, replace `npm run dev` with `npm run dev:simulated` and open [localhost:3200](http://localhost:3200).
+Open [localhost:3000](http://localhost:3000). For simulated research, replace `npm run dev` with `npm run dev:simulated` and open [localhost:3200](http://localhost:3200).
+
+Live research availability varies by region. Keep the tab open for up to 4 minutes 40 seconds. The demo allows 5 starts per visitor and 12 overall per rolling 24 hours.
 
 [Live research setup](docs/live-research.md) · [Technical decisions](docs/technical-decisions.md) · [Evidence checks](docs/research-reliability.md)

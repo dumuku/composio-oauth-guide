@@ -38,11 +38,6 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
-        <aside className="mt-6 rounded-xl border border-line bg-white p-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-2xl"><h2 className="text-lg font-semibold text-ink">How the agent researched Asana</h2>
-          <p className="mt-1 text-body">The agent opened 12 pages and drafted this example in 3m 08s. Review caught a test that required an extra permission. This saved example includes the correction.</p></div>
-          <a className="font-medium text-accent hover:underline" href="/asana/">Open Asana guide</a>
-        </aside>
       </section>
     </>
   );

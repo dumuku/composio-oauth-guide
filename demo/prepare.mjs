@@ -33,10 +33,4 @@ export function LiveResearch({query}:{query:{value:string}}){
  <div className="flex flex-wrap gap-4 mt-3 text-accent font-medium"><Link href="/asana">Explore the Asana example</Link></div></div>;
 }`);
 edit("components/home/app-search.tsx",s=>s.replace("./live-research","./demo-search").replace(/<LiveResearch\s+guard=[\s\S]*?\/>/,"<LiveResearch query={answer.query} />"));
-edit("app/page.tsx",s=>s.replace("home/live-research","home/demo-search").replace('curatedGuides.length','curatedGuides.length - 1').replace('curatedGuides.map','curatedGuides.slice(0,-1).map')
- .replace('</ul>',`</ul>
-        <aside className="mt-6 rounded-xl border border-line bg-white p-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="max-w-2xl"><h2 className="text-lg font-semibold text-ink">How the agent researched Asana</h2>
-          <p className="mt-1 text-body">The agent opened 12 pages and drafted a guide in 3m 08s. Review caught a test that required an extra permission. This saved example includes the correction.</p></div>
-          <a className="font-medium text-accent hover:underline" href="/asana/">Open Asana guide</a>
-        </aside>`));
+edit("app/page.tsx",s=>s.replace("home/live-research","home/demo-search").replace('curatedGuides.length','curatedGuides.length - 1').replace('curatedGuides.map','curatedGuides.slice(0,-1).map'));
