@@ -2,81 +2,71 @@
 
 [**Back to README**](../README.md) · [**Live demo**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Research agent evaluation**](agent-evaluation/README.md) · [**Source repository**](https://github.com/dumuku/composio-oauth-guide)
 
-**Can a developer skip OAuth registration?** Across 84 configurations, the guide recommended skipping registration in 18, required a developer-owned app in 33 and flagged uncertain coverage in 33. I designed the product to explain what would change that decision.
-
 [Customer problem](#2-problem-statement) · [Hands-on research](#5-product-discovery-and-research) · [Product decisions](#8-key-product-decisions-and-trade-offs) · [AI strategy](#10-ai-agent-strategy) · [Evaluation results](#11-product-validation-and-evaluation) · [Roadmap](#13-product-roadmap) · [Setup](#14-getting-started-and-supporting-documentation)
 
 ## 1. Executive Summary
 
 ### The Problem
 
-Developers building AI agents often commit to integration timelines before understanding the permissions, engineering effort and approval dependencies involved. This creates planning uncertainty, increases implementation costs and can lead to integration abandonment.
+Developers building AI agents often commit to integration timelines before they know which permissions they need, whether they must register an OAuth app or who must approve access. A working prototype can still leave a customer launch blocked.
 
 ### Target Customers
 
-I segmented customers based on their intended audience, a key determinant of integration complexity and approval requirements.
+I segmented developers by **who will use the integration**. The audience can change who approves access and whether the provider reviews the app.
 
-The MVP prioritizes three customer segments:
+- **Individual developers** need the minimum permissions to test a prototype.
+- **Internal development teams** need to know who can authorize a rollout.
+- **Customer-facing product teams** need to plan for external access, distribution and review.
 
-- **Individual developers** — Prototyping and personal use.
-- **Internal development teams** — Organizational deployment.
-- **Customer-facing product teams** — Commercial deployment.
+I prioritized **customer-facing teams** because a late approval requirement can put a launch commitment at risk.
 
 ### The Solution
 
 I built **OAuth Guide for Composio** to help developers assess integration feasibility before committing engineering resources.
 
-The product translates three inputs into a personalized, shareable integration plan.
+**Application + Required Capabilities + Intended Audience**<br>
+↓<br>
+**Personalized, Shareable OAuth Integration Plan**
 
-**Application + Required Capabilities + Intended Audience**  
-↓  
-**Personalized OAuth Integration Plan**
-
-Each plan covers authentication recommendations, capability coverage, implementation effort, approval timelines, potential blockers and step-by-step execution guidance.
+Each plan compares Composio Managed OAuth with registering an app, separates hands-on effort from approval time and provides step-by-step setup and validation guidance.
 
 ### MVP Scope and Prioritization
 
-| **4** | **12** | **3** | **On-demand** |
+| **4** | **12** | **3** | **On demand** |
 |:---:|:---:|:---:|:---:|
 | Curated applications | Capabilities mapped | Customer segments | AI-powered research |
 
-I prioritized functionality that directly influences integration feasibility, delivery timelines and successful implementation.
-
-| MVP priority | Supporting evidence and rationale |
+| MVP priority | Evidence behind the decision |
 |---|---|
-| Capability-based recommendations | Changing capabilities altered the recommended authentication route in **2 of 4 applications**. |
-| Audience-specific guidance | Approval requirements varied by audience across **all 4 applications** for developer-owned OAuth. |
-| Functional validation | **2 of 4 investigations** revealed permission failures concealed by seemingly successful responses. |
-| AI-powered guide generation | Enables on-demand coverage beyond the curated library and supports expansion toward 100 applications. |
+| Recommend the simplest viable setup | Of [84 modeled configurations](#8-key-product-decisions-and-trade-offs), **18** could use managed OAuth, **33** required a developer-owned app and **33** had uncertain coverage. |
+| Identify approvals early | For developer-owned OAuth apps, approval requirements varied by audience across [all four providers](#5-product-discovery-and-research). |
+| Verify the intended action | All four accounts connected. In **2 of 4** investigations, Slack and Shopify responses masked permission errors. |
+| Research unfamiliar applications | The agent uses provider and Composio documentation to draft guides beyond the curated library, with sources and gaps visible. |
 
 ### Success Measurement
 
-I defined success across four dimensions, covering product reliability and business impact.
+**Developer activation** is the primary business outcome. Independent task success is an earlier signal. A developer can identify a blocker and take the right next step before the first successful action.
 
-| Success dimension | Key metric | Status |
+| Dimension | Success metric | Status |
 |---|---|---|
-| Guidance quality | Accuracy, completeness and actionability | Initially evaluated |
-| Developer activation | Independent task success rate | Proposed |
-| Time to value | Time to first successful integration | Proposed |
-| Developer retention through setup | Integration abandonment rate | Proposed |
+| Developer activation | Share of developers with feasible tasks who successfully run their intended action within the study window | Proposed |
+| Time to value | Median time to first successful action, with approval waits reported separately | Proposed |
+| Abandonment | Share of feasible setups abandoned, excluding pending approvals | Proposed |
+| Guidance quality | Share of guides accepted by a majority of AI reviewers | Evaluated |
 
-**The initial Asana review** found fewer failures on the second run, from 14 to 5 across 57 comparable checks. Only four original failures became passes. Incomplete answers increased from 16 to 21, so I withheld verification.
-
-**The cross-app evaluation** exposed two separate problems. I removed an unnecessary delete or archive instruction from 60 of 72 creation plans. After a hosted model change, six of six fresh requests saved partial guides, up from one of six initial attempts. I tracked [delivery and guide quality separately](agent-evaluation/README.md) because a successful generation can still leave developers with an unsupported step.
+**[Evaluation results](agent-evaluation/reliability-optimization.md).** In a local comparison on five unfamiliar apps, the agent delivered **5/5** partial guides, up from **3/5**. In a follow-up blind review, AI reviewers accepted **2/5** guides with caveats, below my **4/5** target. I kept generated guides unverified. Customer impact remains unmeasured.
 
 ### Future Scope and Scalability
 
-| Priority | Focus | Prioritization rationale |
+| Priority | Focus | Rationale |
 |---|---|---|
-| **P0 — Reliability** | Improve guidance accuracy and verification | Address identified quality gaps before scaling. |
-| **P1 — Coverage** | Expand to 100 applications, additional capabilities and customer segments | Prioritize unmet demand, unsuccessful searches and adoption patterns. |
-| **P2 — Automation** | Assisted registration, approval tracking and persistent progress | Address recurring execution bottlenecks identified through customer usage. |
+| **P0 — Reliability** | Verify permissions for each action | All **33** uncertain configurations came from GitHub and Gmail. I’d start there. |
+| **P1 — Coverage** | Expand toward 100 applications, additional capabilities and customer segments | Use unsuccessful searches and repeated requests to prioritize demand. |
+| **P2 — Automation** | Assist registration and track approvals | Prioritize the steps where developers repeatedly stall or abandon setup. |
 
-The strategic objective is to **improve developer activation, reduce integration abandonment and accelerate time to value for Composio customers.**
+*The following sections cover customer research, product decisions, the [latest evaluation](#11-product-validation-and-evaluation) and the [plan for 100 applications](#13-product-roadmap).*
 
-*Subsequent sections detail the customer research, product decisions, prioritization methodology, evaluation findings and product roadmap.*
-
-[**Live Application**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Explore an AI-generated Guide**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal)
+[**Live Application**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) · [**Explore the Cal.com Plan**](https://oauth-guide-chandra.suedeskink16.chatgpt.site/cal-com?capabilities=read-booking-attendees&audience=external&route=own-app)
 
 ## 2. Problem Statement
 
@@ -125,14 +115,17 @@ GitHub still displayed seven scopes after we cleared them. The cause remains unr
 
 ## 6. Product Goals and Success Metrics
 
-**Independent task success** is my primary measure of guide usefulness. It is an early indicator of activation. A developer who identifies a legitimate blocker and takes the right next step can succeed at planning without activating an integration.
+**Developer activation** is the primary business outcome. I’d measure whether the guide helps more developers reach their first successful action.
 
-| Proposed metric | Definition |
+**Independent task success** is a leading indicator. A developer who correctly identifies a required approval and requests it unaided has made progress. I’d count activation only once the intended action succeeds.
+
+| Metric | Definition |
 |---|---|
+| Developer activation | Share of developers with feasible tasks who successfully run their intended action within the study window |
 | Independent task success | Share of assigned tasks where the developer chooses a viable route or identifies a verified blocker, then takes the correct next step unaided |
-| Developer activation | Share of developers with feasible tasks who execute the intended action successfully within the study window |
-| Time to value | Median time from setup start to first successful operation, with approval waits reported separately |
-| Abandonment | Share of feasible attempts abandoned during setup, excluding pending approvals |
+| Time to value | Median time from setup start to first successful action, with approval waits reported separately |
+| Abandonment | Share of feasible setups abandoned, excluding pending approvals |
+| Guidance quality | Share of generated guides accepted by at least two of three AI reviewers, with caveats recorded separately |
 | Critical guidance error rate | Share of reviewed plans with an error that could block launch, request unnecessary access or misreport success |
 
 I’d assign equivalent tasks across all three segments to two groups, one using the guide and one using provider and Composio documentation alone. I’d compare outcomes by audience and report blocked tasks separately. **Customer impact remains unmeasured.**
@@ -197,7 +190,27 @@ I distinguish **tested**, **documented**, **inferred** and **uncertain** claims.
 
 ## 11. Product Validation and Evaluation
 
-### 11.1 What Changed Between Asana Runs
+### Latest Results and Release Decision
+
+**I shipped faster research and kept verification pending.** The agent often rewrote an entire draft to fix one error. I narrowed the source excerpts, enforced the output structure and limited corrections to the failing sections.
+
+I compared first attempts on the same five unfamiliar applications using the same model and limits in a local test environment. The [scorecard](agent-evaluation/reliability-optimization.md) reports the sixth app separately because it was a reserve.
+
+| Five planned applications | Earlier workflow | Revised workflow |
+|---|---:|---:|
+| Partial guides delivered | 3/5 | **5/5** |
+| Median time to completion or failure | 39.6 s | **20.7 s** |
+| Median input tokens | 64,309 | **19,621** |
+
+**Quality remained below target.** In a follow-up blind review of a later revision, **2/5** guides earned majority approval with caveats. My target was **4/5**. All three AI reviewers flagged a Gong transcript test that required a permission the guide omitted. The final production prompt has yet to be rescored.
+
+### Live Generation and Sharing
+
+I submitted **Cal.com** on the public site after confirming it had no saved guide. The agent ran **10 searches**, opened **12 pages** and saved a partial guide in **30 seconds**. The guide listed **four sources**.
+
+I selected **Read booking attendees** for **My customers**. Reopening the [shared plan](https://oauth-guide-chandra.suedeskink16.chatgpt.site/cal-com?capabilities=read-booking-attendees&audience=external&route=own-app) restored the action, audience and developer-owned OAuth route. The guide flagged **seven unconfirmed claims** and left managed access unresolved. I tested generation and sharing only. I did not connect an account or run a booking request.
+
+### 11.1 Initial Asana Investigation
 
 I selected Asana because it was outside the curated library. I reviewed the original saved guide, revised the research instructions and publication checks, then generated a fresh guide using the same requested model and domain.
 
@@ -209,7 +222,7 @@ I selected Asana because it was outside the curated library. I reviewed the orig
 
 The first run used four model requests including a retry. The fresh run used four including a correction. Searches rose from eight to ten. Both runs opened 12 pages. Live evidence, retry behavior and measurement conditions differed, so I cannot isolate the effect of any individual change.
 
-### 11.2 Results and Release Decision
+### 11.2 Asana Results and Release Decision
 
 I applied the same 60 criteria to both developer-facing outputs before manual edits. The revised guide dropped update and standalone deletion. I excluded the three affected checks from both totals and gave no credit for reduced scope.
 
@@ -228,13 +241,13 @@ I applied the same 60 criteria to both developer-facing outputs before manual ed
 
 All **42 permission summaries** matched their declared actions. Yet **24 of 24 task-creation plans** told developers to delete the new task, which requires separate permission. That single issue accounted for four of the five remaining failures.
 
-I changed the [saved Asana example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) to verify the returned task ID and title in the provider interface, leave optional cleanup to the owner and confirm workspace access before consent. I did not execute live Asana operations. The correction applies to that example only.
+I changed the [saved Asana example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) to verify the returned task ID and title in the provider interface, leave optional cleanup to the owner and confirm workspace access before consent. I did not execute live Asana operations. That manual edit covered Asana only. Section 11.5 describes the subsequent fix across generated plans.
 
 **Next release criterion.** Review every setup, validation and cleanup operation against the requested permissions. Hold verification if any required instruction needs undeclared access.
 
 [All 60 scoring decisions](asana-checks.csv) · [Evaluation report](quality-check.md)
 
-### 11.4 Hosted Generation and Reuse
+### 11.4 Early Hosted Test and Guide Reuse
 
 The first Linear attempt stopped after **69 seconds**. Two temporary service errors consumed half the available model calls. I separated retries from research steps.
 
@@ -258,9 +271,7 @@ Five of six initial requests ended without a saved guide. I switched the hosted 
 
 All six follow-up requests saved partial guides in 38–89 seconds. Four used isolated storage. [Airtable](https://oauth-guide-chandra.suedeskink16.chatgpt.site/airtable) and [Figma](https://oauth-guide-chandra.suedeskink16.chatgpt.site/figma) started as cache misses on the public demo and reopened on a second lookup. Three apps were new to the comparison and service conditions may have changed, so the retest cannot isolate the effect of the model.
 
-**Release decision.** Keep live research available with explicit gaps. Keep verification pending until an authorized developer can complete the intended action. [Run-by-run results and remaining questions](agent-evaluation/delivery-retest.md)
-
-**Latest round.** On six other unfamiliar apps, that hosted version delivered three guides and a revised version delivered six, with a median time of 21 instead of 40 seconds on the five planned apps. Quality still missed the release gates. [Causes, changes and scorecard](agent-evaluation/reliability-optimization.md)
+[Earlier delivery tests and limitations](agent-evaluation/delivery-retest.md) · [Latest matched comparison](agent-evaluation/reliability-optimization.md)
 
 ## 12. Limitations and Risks
 
@@ -268,30 +279,32 @@ All six follow-up requests saved partial guides in 38–89 seconds. Four used is
 |---|---|
 | Managed access and production approvals remain untested end to end. | Verify high-demand routes against authorized accounts before claiming readiness. |
 | A stale source can affect every plan for an app. | Prioritize changed scopes, distribution rules and review timelines for revalidation. |
-| One application cannot establish comparative research quality. | Run the pending [paired benchmark](../eval/METHODOLOGY.md) across 43 checks, including 23 critical checks. |
+| The five-app comparison measured workflow changes. The benefit over a single prompt remains open. | Run the pending [paired benchmark](../eval/METHODOLOGY.md) across 43 checks, including 23 critical checks. |
 | Quotas and regional availability can interrupt research. | Preserve saved guides and surface incomplete results explicitly. |
 
 ## 13. Product Roadmap
 
 ### First — Establish Reliability
 
-I’d prioritize the unresolved Gmail and GitHub grants and the permissions needed by validation steps. I’d adopt the staged workflow over a single prompt only if the paired benchmark shows fewer critical failures, no additional wrong answers and equal or better claim accuracy.
+I’d prioritize the unresolved Gmail and GitHub grants and the permissions needed by validation steps. I’d use the paired benchmark to decide whether to retain the staged workflow. It should reduce critical failures, introduce no new wrong answers and maintain or improve claim accuracy.
 
 ### Next — Scale Toward 100 Applications
 
 I’d rank apps by unsuccessful searches and repeated requests, then expand in reviewed batches. I’d use unsupported actions and recurring policy exceptions to decide which capabilities and customer segments to add.
 
-**Illustrative capacity scenario.** I used the successful Linear run as a single example to estimate the workload for 100 new guides.
+**Capacity for 100 applications.** I scaled the [five revised first attempts](agent-evaluation/reliability-runs.csv) by 20 to estimate the resources needed for 100 runs with the same workload. The calculation uses the sum of all five durations, including slower runs.
 
-| Resource | One observed run | 100 equivalent runs |
+| Resource | 5 observed attempts | 100 equivalent attempts |
 |---|---:|---:|
-| Model calls | 4 | 400 |
-| Web searches | 10 | 1,000 |
-| Page reads | 12 | 1,200 |
-| Tavily credits | 12 | 1,200 |
-| Sequential generation time | 182 seconds | 5 hours 3 minutes 20 seconds |
+| Model requests | 15 | 300 |
+| Web searches | 50 | 1,000 |
+| Pages opened | 53 | 1,060 |
+| Tavily credits | 61 | 1,220 |
+| Sequential generation time | 1 min 46 s | 35 min 20 s |
 
-The estimate excludes failures, quota delays, human review and maintenance. With the demo capped at 12 starts per rolling 24 hours, the 100th attempt could start no earlier than day nine. I’d track **review minutes and cost per verified guide** before committing to a rollout schedule.
+**The rollout also depends on quotas and review capacity.** All five outputs were partial. The projection excludes additional attempts, quota delays, human review and maintenance. At 12 starts per rolling 24 hours across the demo, even with multiple visitors, the 100th attempt could start no earlier than day nine.
+
+I’d track **review minutes and cost per verified guide** before committing to a launch date.
 
 ### Then — Automate Repeated Work
 
@@ -305,6 +318,6 @@ If approval waits drive abandonment, I’d prioritize saved progress and reminde
 2. Enter a public app name or domain. Select **Find app**, then **Research OAuth setup** for an unfamiliar app. Keep the tab open for up to 280 seconds.
 3. Review sources, unresolved claims and approval owners. Select **Share** to preserve the plan.
 
-Live research is region-dependent and limited to 5 starts per visitor and 12 overall per rolling 24 hours. The [Linear result](https://oauth-guide-chandra.suedeskink16.chatgpt.site/linear?capabilities=read-access&audience=internal) and [reviewed Asana example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) are available without starting another run.
+Live research is region-dependent and limited to 5 starts per visitor and 12 overall per rolling 24 hours. The [Cal.com plan](https://oauth-guide-chandra.suedeskink16.chatgpt.site/cal-com?capabilities=read-booking-attendees&audience=external&route=own-app) and [manually corrected Asana example](https://oauth-guide-chandra.suedeskink16.chatgpt.site/asana/) open without starting another run.
 
 [Local live research configuration](live-research.md) · [Architecture and deployment](technical-decisions.md) · [Research reliability](research-reliability.md)

@@ -10,13 +10,13 @@ Developers building AI agents often commit to integration timelines before they 
 
 ### Target Customers
 
-I segmented developers by **who will use the integration** because the audience determines who can approve access.
+I segmented developers by **who will use the integration**. The audience can change who approves access and whether the provider reviews the app.
 
 - **Individual developers** need the minimum permissions to test a prototype.
 - **Internal development teams** need to know who can authorize a rollout.
 - **Customer-facing product teams** need to plan for external access, distribution and review.
 
-I prioritized **customer-facing teams** because a late approval requirement can put a committed launch date at risk.
+I prioritized **customer-facing teams** because a late approval requirement can put a launch commitment at risk.
 
 ### The Solution
 
@@ -37,22 +37,22 @@ Each plan compares Composio Managed OAuth with registering an app, separates han
 | MVP priority | Evidence behind the decision |
 |---|---|
 | Recommend the simplest viable setup | Of [84 modeled configurations](docs/product-case-study.md#8-key-product-decisions-and-trade-offs), **18** could use managed OAuth, **33** required a developer-owned app and **33** had uncertain coverage. |
-| Identify approvals early | Approval requirements varied by audience in [all four applications](docs/product-case-study.md#5-product-discovery-and-research) for developer-owned OAuth. |
-| Verify the intended action | All four accounts connected. **Slack and Shopify** still returned apparently successful responses that masked permission errors. |
+| Identify approvals early | For developer-owned OAuth apps, approval requirements varied by audience across [all four providers](docs/product-case-study.md#5-product-discovery-and-research). |
+| Verify the intended action | All four accounts connected. In **2 of 4** investigations, Slack and Shopify responses masked permission errors. |
 | Research unfamiliar applications | The agent uses provider and Composio documentation to draft guides beyond the curated library, with sources and gaps visible. |
 
 ### Success Measurement
 
-I’d measure success for Composio across four dimensions, with **developer activation** as the primary business outcome.
+**Developer activation** is the primary business outcome. Independent task success is an earlier signal. A developer can identify a blocker and take the right next step before the first successful action.
 
 | Dimension | Success metric | Status |
 |---|---|---|
-| Guidance quality | Guides accepted by a majority of reviewers | Evaluated |
-| Developer activation | Share of developers who complete their intended action on feasible tasks | Proposed |
-| Time to value | Median time to first successful action, separating approval waits | Proposed |
+| Developer activation | Share of developers with feasible tasks who successfully run their intended action within the study window | Proposed |
+| Time to value | Median time to first successful action, with approval waits reported separately | Proposed |
 | Abandonment | Share of feasible setups abandoned, excluding pending approvals | Proposed |
+| Guidance quality | Share of guides accepted by a majority of AI reviewers | Evaluated |
 
-**Evaluation results.** The agent delivered partial guides for **5 of 5** unfamiliar apps, up from **3 of 5**. In a follow-up blind review, AI reviewers accepted **2/5** with caveats against a **4/5** target. Customer impact remains unmeasured.
+**[Evaluation results](docs/agent-evaluation/reliability-optimization.md).** In a local comparison on five unfamiliar apps, the agent delivered **5/5** partial guides, up from **3/5**. In a follow-up blind review, AI reviewers accepted **2/5** guides with caveats, below my **4/5** target. I kept generated guides unverified. Customer impact remains unmeasured.
 
 ### Future Scope and Scalability
 
@@ -66,15 +66,17 @@ I’d measure success for Composio across four dimensions, with **developer acti
 
 ## 2. Try the Product
 
-**Compare two Slack plans.** [Reading public channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) works with managed OAuth. [Adding canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) requires `canvases:write`. Deferring that feature lets the team skip registration. Both estimates exclude approval waits.
+**Compare two Slack plans.** [Reading public channels](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels&audience=internal) can use managed OAuth (**5–15 min**). [Adding canvas creation](https://oauth-guide-chandra.suedeskink16.chatgpt.site/slack?capabilities=read-channels,create-canvases&audience=internal) requires `canvases:write`, so the guide recommends registering an app (**15–45 min**). Both estimates exclude approval waits.
 
 ![Slack plans for the same team. Adding canvas creation changes the recommendation from managed OAuth to a developer-owned app.](docs/images/slack-comparison.png)
 
-**Research a new application.** Enter a public domain in the [live demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/), select **Find app** → **Research OAuth setup**, or [explore the saved ClickUp plan](https://oauth-guide-chandra.suedeskink16.chatgpt.site/clickup?capabilities=create-task&audience=internal) without using research quota.
+**Research a new application.** Enter a public domain in the [live demo](https://oauth-guide-chandra.suedeskink16.chatgpt.site/) and select **Find app** → **Research OAuth setup**.
+
+**[Open the Cal.com plan](https://oauth-guide-chandra.suedeskink16.chatgpt.site/cal-com?capabilities=read-booking-attendees&audience=external&route=own-app).** The public demo saved this partial guide in **30 seconds**. I reopened the shared link and confirmed it preserved the action, audience and OAuth route. The guide flags seven unconfirmed claims.
 
 ## 3. Evidence and Limitations
 
-| What I tested | What changed |
+| What I tested | What I learned |
 |---|---|
 | [Hands-on setup](docs/product-case-study.md#5-product-discovery-and-research) across Slack, GitHub, Gmail and Shopify | The agent narrowed 47 Slack permissions to one and listed channels successfully. I handled credentials and consent for Slack. |
 | [Validation instructions](docs/agent-evaluation/README.md#one-decision-in-detail) across three generated guides | I separated creation from cleanup. On replay, plans asking developers to delete or archive an item fell from **60/72 to 0/72**. |
